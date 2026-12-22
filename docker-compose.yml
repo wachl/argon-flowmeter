@@ -1,0 +1,15 @@
+services:
+  dashboard:
+    build: .
+    ports:
+      - "8000:8000" # Dashboard HTTP
+      - "1883:1883" # MQTT for the ESPHome flowmeters
+    environment:
+      # Lets Docker restart the container when Administration requests a restart.
+      GAS_SUPERVISED: "1"
+    volumes:
+      - argon-flowmeter-data:/data
+    restart: unless-stopped
+
+volumes:
+  argon-flowmeter-data:

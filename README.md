@@ -27,7 +27,7 @@ wird im Dashboard zugeordnet.
    OTA-Button im Sensor-Manager. Geräte publizieren
    `iwb/gas/<anlagen-id>/{flow,total,voltage,status,meta}` (das Backend versteht
    zusätzlich das Legacy-Schema `iwb/argon/<id>/…` der Bestands-Firmware).
-3. **Dashboard**: `cd dashboard/backend && python app.py` → http://127.0.0.1:8000.
+3. **Dashboard**: `docker compose up --build -d` (im Repository-Root) → http://127.0.0.1:8000.
    Neue Geräte erscheinen als „nicht zugeordnet“ (inkl. Link auf ihr Webinterface) und
    werden **im Dashboard** benannt und Gas/Abteilung zugewiesen (Sensoren-Button);
    Broker/Preise/Alarm-Schwellen über ⚙. Ohne Anmeldung ist das Dashboard nur lesend
