@@ -9,9 +9,10 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-# ESPHome needs Git to fetch PlatformIO packages while compiling firmware.
+# ESPHome needs Git to fetch PlatformIO packages while compiling firmware;
+# tzdata lets the TZ variable from docker-compose.yml select local time.
 RUN apt-get update \
-    && apt-get install --yes --no-install-recommends git \
+    && apt-get install --yes --no-install-recommends git tzdata \
     && rm -rf /var/lib/apt/lists/* \
     && useradd --create-home --system --uid 10001 app
 

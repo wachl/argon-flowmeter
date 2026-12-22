@@ -165,8 +165,36 @@ def dept_name(dept_id: str | None) -> str:
     return dept_id or "—"
 
 
-def default_leak() -> dict:
-    return dict(CONFIG.get("defaults", {}).get("leak", {"min": 0.2, "active": 1.0}))
+# Dauerverbrauch ("base"): jede der letzten `hours` vollen Stunden hatte mindestens
+# `min_nl_h` Nl Verbrauch, die Anlage ging also nie auf null. Ersetzt die alte
+# Leck-Regel, die auf dem Momentan-Durchfluss (Nl/min) beruhte.
+BASELOAD_DEFAULT = {"min_nl_h": 10.0, "hours": 24}
+# Mehrverbrauch: Mittel der letzten 7 Tage gegen die 21 Tage davor.
+OVER_DEFAULT = {"warn_pct": 50.0, "crit_pct": 100.0, "min_extra_nl_week": 1000.0}
+# Downtime: ab dem Fuenffachen der Schwelle "kritisch", darunter "Warnung".
+DOWNTIME_CRIT_FACTOR = 5.0
+# Dauerfluss-Erkennung: Sensor mit < 5 % Null-Stunden in den letzten 14 Tagen
+# (mind. 48 h Daten) geht nie auf null -> vermutlich falsch konfiguriert.
+PROFILE_DAYS = 14
+PROFILE_MIN_HOURS = 48
+PROFILE_ZERO_SHARE = 0.05
+
+
+def default_baseload() -> dict:
+    return (norm_baseload(CONFIG.get("defaults", {}).get("baseload"))
+            or dict(BASELOAD_DEFAULT))
+
+
+def over_rule() -> dict:
+    rule = dict(OVER_DEFAULT)
+    cfg = CONFIG.get("defaults", {}).get("over")
+    if isinstance(cfg, dict):
+        for k in rule:
+            try:
+                rule[k] = max(0.0, float(cfg[k]))
+            except (KeyError, TypeError, ValueError):
+                pass
+    return rule
 
 
 def default_downtime() -> dict:
@@ -174,25 +202,25 @@ def default_downtime() -> dict:
         "downtime", {"enabled": False, "max_nl": 0.0, "windows": []})))
 
 
-def sensor_leak(s: dict) -> dict:
-    return s.get("leak") or default_leak()
+def sensor_baseload(s: dict) -> dict:
+    return norm_baseload(s.get("baseload")) or default_baseload()
 
 
 def sensor_downtime(s: dict) -> dict:
     return s.get("downtime") or default_downtime()
 
 
-def norm_leak(raw) -> dict | None:
-    """Leck-Schwellen prüfen/normalisieren. None bei ungültiger Eingabe."""
+def norm_baseload(raw) -> dict | None:
+    """Dauerverbrauchs-Regel prüfen/normalisieren. None bei ungültiger Eingabe."""
     if not isinstance(raw, dict):
         return None
     try:
-        mn, ac = float(raw["min"]), float(raw["active"])
+        mn, hrs = float(raw["min_nl_h"]), int(raw["hours"])
     except (KeyError, TypeError, ValueError):
         return None
-    if not (0 <= mn < ac):
+    if not (mn > 0 and 2 <= hrs <= 168):
         return None
-    return {"min": mn, "active": ac}
+    return {"min_nl_h": mn, "hours": hrs}
 
 
 def norm_downtime(raw) -> dict | None:
@@ -272,6 +300,13 @@ def init_db() -> None:
             c.execute("ALTER TABLE alarms ADD COLUMN resolved INTEGER DEFAULT 0")
             c.execute("ALTER TABLE alarms ADD COLUMN resolved_at INTEGER")
             c.execute("UPDATE alarms SET resolved=1, resolved_at=ack_at WHERE acknowledged=1")
+        # Migration: die Leck-Regel (Momentan-Durchfluss) gibt es nicht mehr ->
+        # noch offene Alt-Alarme automatisch schliessen (Historie bleibt erhalten).
+        now = int(time.time())
+        c.execute(
+            "UPDATE alarms SET acknowledged=1, ack_at=COALESCE(ack_at,?), resolved=1,"
+            " resolved_at=?, ack_value=value, auto_cleared=1 WHERE type='leak' AND resolved=0",
+            (now, now))
     with db() as c:
         for sid, total in c.execute("SELECT machine, total FROM live WHERE total IS NOT NULL"):
             if total is not None:
@@ -315,7 +350,7 @@ def raise_alarm(sensor: str, gas: str, atype: str, level: str, value: float, now
     """Alarm anlegen – mit Dedup und Re-Arm nach Aufloesung.
 
     Offener Alarm gleichen Typs (ACTIVE oder ACK) -> nur aktualisieren. Nach RESOLVED:
-    Leck/Mehrverbrauch erst nach 6 h Ruhe erneut; Downtime erst, wenn seither erneut
+    Dauerverbrauch/Mehrverbrauch erst nach 6 h Ruhe erneut; Downtime erst, wenn seither erneut
     max_nl zusätzlich verbraucht wurde; Offline erst, wenn das Gerät seit der
     Aufloesung wieder online war (last_seen > resolved_at).
     """
@@ -342,15 +377,21 @@ def raise_alarm(sensor: str, gas: str, atype: str, level: str, value: float, now
             (sensor, gas, atype, level, value, now_ts))
 
 
-def clear_offline_alarm(sensor: str) -> None:
-    """Offline-Alarm automatisch aufloesen, sobald das Geraet wieder online ist."""
+def auto_resolve(sensor: str, *types: str) -> None:
+    """Offene Alarme der genannten Typen automatisch aufloesen (Ursache ist weg)."""
     now = int(time.time())
+    marks = ",".join("?" for _ in types)
     with _lock, db() as c:
         c.execute(
             "UPDATE alarms SET acknowledged=1, ack_at=COALESCE(ack_at,?), resolved=1,"
             " resolved_at=?, ack_value=value, auto_cleared=1 "
-            "WHERE sensor=? AND type='offline' AND resolved=0",
-            (now, now, sensor))
+            f"WHERE sensor=? AND type IN ({marks}) AND resolved=0",
+            (now, now, sensor, *types))
+
+
+def clear_offline_alarm(sensor: str) -> None:
+    """Offline-Alarm automatisch aufloesen, sobald das Geraet wieder online ist."""
+    auto_resolve(sensor, "offline")
 
 
 def ack_alarm(aid: int) -> bool:
@@ -982,34 +1023,80 @@ def downtime_window_volume(sensor: str, start_dt: datetime) -> float:
     return sum(buckets.values())
 
 
-def over_consumption(daily: list[float]):
+def over_consumption(daily: list[float], rule: dict | None = None):
     """Mehrverbrauch: Mittel der letzten 7 vollen Tage vs. der 21 Tage davor.
 
     Der laufende (unvollstaendige) heutige Tag bleibt aussen vor — er wuerde den
     Mittelwert der letzten Woche sonst tageszeitabhaengig nach unten druecken.
+    Zusaetzlich zur Prozent-Schwelle muss der Mehrverbrauch absolut ins Gewicht
+    fallen (min_extra_nl_week), sonst loesen Kleinstverbraucher staendig aus.
     """
+    rule = rule or over_rule()
     recent = daily[-8:-1]
     base = daily[-29:-8]
     if base and sum(base) > 0 and sum(recent) > 0:
         mean_recent = sum(recent) / len(recent)
         mean_base = sum(base) / len(base)
-        if mean_base > 0:
+        if mean_base > 0 and (mean_recent - mean_base) * 7 >= rule["min_extra_nl_week"]:
             pct = mean_recent / mean_base - 1.0
-            if pct >= 0.30:
+            if pct >= rule["crit_pct"] / 100:
                 return ("critical", round(pct, 2))
-            if pct >= 0.15:
+            if pct >= rule["warn_pct"] / 100:
                 return ("warning", round(pct, 2))
     return None
 
 
-def evaluate_sensor_alarms(s: dict, daily: list[float], flow: float, status: str,
-                           last_seen: int | None, now: datetime, now_ts: int) -> None:
+_first_ts: dict[str, int] = {}
+
+
+def first_data_ts(sensor: str) -> int | None:
+    """Stunde des ersten gemessenen Verbrauchs (None = noch keine Daten)."""
+    if sensor not in _first_ts:
+        with db() as c:
+            row = c.execute(
+                "SELECT MIN(hour_ts) FROM hourly WHERE machine=? AND nl>0", (sensor,)).fetchone()
+        if not row or row[0] is None:
+            return None
+        _first_ts[sensor] = int(row[0])
+    return _first_ts[sensor]
+
+
+def sensor_profile(buckets: dict[int, float], first_ts: int | None, now_ts: int,
+                   min_nl_h: float) -> dict:
+    """Verbrauchsprofil aus den vollen Stunden der letzten 14 Tage.
+
+    permanent: der Sensor geht praktisch nie auf null (Dauerfluss) -> Messwert
+    vermutlich falsch (Konfiguration/Nullpunkt) oder echter Dauerverbraucher.
+    baseNlH: typischer Stundenwert (Median) = Grundlast eines Dauerfluss-Sensors.
+    run: Anzahl der letzten vollen Stunden in Folge mit >= min_nl_h.
+    """
+    cur = hour_start(now_ts)
+    if first_ts is None:
+        return {"hours": 0, "permanent": False, "baseNlH": 0.0, "zeroPct": None,
+                "run": 0, "vals": []}
+    lo = max(first_ts, cur - PROFILE_DAYS * 86400)
+    vals = [buckets.get(ts, 0.0) for ts in range(lo, cur, 3600)]
+    n = len(vals)
+    zero = sum(1 for v in vals if v < 0.5)
+    run = 0
+    for v in reversed(vals):
+        if v < min_nl_h:
+            break
+        run += 1
+    return {
+        "hours": n,
+        "permanent": n >= PROFILE_MIN_HOURS and zero / n < PROFILE_ZERO_SHARE,
+        "baseNlH": round(sorted(vals)[(n - 1) // 2], 1) if n else 0.0,
+        "zeroPct": round(100 * zero / n) if n else None,
+        "run": run, "vals": vals,
+    }
+
+
+def evaluate_sensor_alarms(s: dict, daily: list[float], profile: dict, history_ok: bool,
+                           status: str, last_seen: int | None, now: datetime,
+                           now_ts: int) -> None:
     """Alarme für einen (zugeordneten) Sensor prüfen und ggf. anlegen."""
     sid, gas = s["id"], s["gas"]
-    leak = sensor_leak(s)
-    if status == "online" and leak["min"] <= flow < leak["active"]:
-        level = "critical" if flow >= (leak["min"] + leak["active"]) / 2 else "warning"
-        raise_alarm(sid, gas, "leak", level, round(flow, 2), now_ts)
 
     # Offline-Warnung: Sensor meldet sich laenger als die Schwelle nicht mehr.
     # Loest sich automatisch auf, sobald das Geraet wieder online ist.
@@ -1023,7 +1110,24 @@ def evaluate_sensor_alarms(s: dict, daily: list[float], flow: float, status: str
             raise_alarm(sid, gas, "offline", level, round(off_s / 60), now_ts,
                         last_seen=last_seen)
 
-    over = over_consumption(daily)
+    # Dauerverbrauch: seit `hours` vollen Stunden nie unter min_nl_h gefallen.
+    # Loest sich selbst auf, sobald die Anlage wieder eine Stunde auf null war.
+    # Dauerfluss-Sensoren (gehen nie auf null) sind ausgenommen: dort waere der
+    # Alarm ein Dauerzustand; das Dashboard markiert sie stattdessen als solche.
+    perm = profile["permanent"]
+    base = sensor_baseload(s)
+    if perm:
+        auto_resolve(sid, "base")
+    elif profile["hours"] >= base["hours"] and profile["run"] >= base["hours"]:
+        level = "critical" if profile["run"] >= 3 * base["hours"] else "warning"
+        tail = profile["vals"][-base["hours"]:]
+        raise_alarm(sid, gas, "base", level, round(sum(tail) / len(tail), 1), now_ts)
+    else:
+        auto_resolve(sid, "base")
+
+    # Mehrverbrauch: nur mit vollstaendiger Vergleichsbasis (>= 4 Wochen Daten),
+    # sonst zaehlen die Tage vor der Installation als "Verbrauch 0".
+    over = over_consumption(daily) if history_ok else None
     if over:
         raise_alarm(sid, gas, "over", over[0], over[1], now_ts)
 
@@ -1032,8 +1136,15 @@ def evaluate_sensor_alarms(s: dict, daily: list[float], flow: float, status: str
         start_dt = active_window_start(now, dt.get("windows", []))
         if start_dt:
             vol = downtime_window_volume(sid, start_dt)
+            if perm:                       # nur den Verbrauch oberhalb der Grundlast werten
+                hours_in = (now - start_dt).total_seconds() / 3600
+                vol = max(0.0, vol - profile["baseNlH"] * hours_in)
+            if perm and vol <= dt["max_nl"]:
+                auto_resolve(sid, "downtime")
             if vol > dt["max_nl"]:
-                raise_alarm(sid, gas, "downtime", "critical", round(vol, 1),
+                level = ("critical" if vol > DOWNTIME_CRIT_FACTOR * dt["max_nl"]
+                         else "warning")
+                raise_alarm(sid, gas, "downtime", level, round(vol, 1),
                             now_ts, max_nl=dt["max_nl"])
 
 
@@ -1077,8 +1188,12 @@ def build_payload() -> dict:
                                "ip": meta.get("ip"), "hostname": meta.get("hostname")})
             continue
 
-        evaluate_sensor_alarms(s, daily, flow, status, lv.get("updated"), now, now_ts)
-        leak = sensor_leak(s)
+        base_rule = sensor_baseload(s)
+        first_ts = first_data_ts(sid)
+        profile = sensor_profile(buckets, first_ts, now_ts, base_rule["min_nl_h"])
+        history_ok = first_ts is not None and first_ts <= int(day_starts[1].timestamp())
+        evaluate_sensor_alarms(s, daily, profile, history_ok, status, lv.get("updated"),
+                               now, now_ts)
         dt_rule = sensor_downtime(s)
         sensors_out.append({
             "id": sid, "name": s.get("name", sid), "gas": s["gas"],
@@ -1089,11 +1204,16 @@ def build_payload() -> dict:
             # Geraete-Metadaten (Einheits-Firmware) fuer die Anlagen-Info-Karte
             "meta": parse_meta(lv.get("meta")),
             # Effektive Regeln (Override oder Standard) fuer die Schwellen-Karte
-            "rules": {"leak": leak,
-                      "leakCustom": bool(s.get("leak")),
+            "rules": {"baseload": base_rule,
+                      "baseloadCustom": bool(norm_baseload(s.get("baseload"))),
                       "downtime": {"enabled": bool(dt_rule.get("enabled")),
                                    "max_nl": dt_rule.get("max_nl", 0)},
-                      "downtimeCustom": bool(s.get("downtime"))},
+                      "downtimeCustom": bool(s.get("downtime")),
+                      "over": over_rule(), "overReady": history_ok},
+            # Verbrauchsprofil der letzten 14 Tage; permanent = geht nie auf null
+            "profile": {"permanent": profile["permanent"], "baseNlH": profile["baseNlH"],
+                        "zeroPct": profile["zeroPct"], "hours": profile["hours"]},
+            "firstData": first_ts,
         })
 
     alarms = active_alarms()
@@ -1187,7 +1307,7 @@ async def api_login(req: Request):
 def api_get_sensors(req: Request):
     """Registry inkl. Live-Status für den Sensor-Editor (Admin).
 
-    leak/downtime sind die Sensor-Overrides (null = Standardwerte greifen);
+    baseload/downtime sind die Sensor-Overrides (null = Standardwerte greifen);
     die Standardwerte selbst stehen in defaults.
     """
     if not is_admin(req):
@@ -1202,7 +1322,7 @@ def api_get_sensors(req: Request):
         out.append({
             "id": s["id"], "name": s.get("name", s["id"]),
             "gas": s.get("gas"), "dept": s.get("dept"),
-            "leak": s.get("leak"), "downtime": s.get("downtime"),
+            "baseload": norm_baseload(s.get("baseload")), "downtime": s.get("downtime"),
             "note": s.get("note") or "",
             "online": bool(fresh and (lv.get("status") == "online")),
             "flow": round(float(lv.get("flow") or 0.0), 2) if fresh else 0.0,
@@ -1212,7 +1332,7 @@ def api_get_sensors(req: Request):
             "meta": parse_meta(lv.get("meta")),
         })
     return {"sensors": out, "departments": DEPARTMENTS, "gases": CONFIG.get("gases", {}),
-            "defaults": {"leak": default_leak(), "downtime": default_downtime()}}
+            "defaults": {"baseload": default_baseload(), "downtime": default_downtime()}}
 
 
 @app.post("/api/sensors/{sid}")
@@ -1244,15 +1364,17 @@ async def api_set_sensor(sid: str, req: Request):
         if dept is not None and not any(d["id"] == dept for d in DEPARTMENTS):
             return JSONResponse({"ok": False, "error": "unknown dept"}, status_code=400)
         s["dept"] = dept
-    if "leak" in body:                     # null -> Override entfernen (Defaults greifen)
-        if body["leak"] is None:
-            s.pop("leak", None)
+    if "baseload" in body:                 # null -> Override entfernen (Defaults greifen)
+        s.pop("leak", None)                # Alt-Regel (Nl/min) wird nicht mehr ausgewertet
+        if body["baseload"] is None:
+            s.pop("baseload", None)
         else:
-            leak = norm_leak(body["leak"])
-            if leak is None:
+            base = norm_baseload(body["baseload"])
+            if base is None:
                 return JSONResponse(
-                    {"ok": False, "error": "bad leak (0 <= min < active)"}, status_code=400)
-            s["leak"] = leak
+                    {"ok": False, "error": "bad baseload (min_nl_h > 0, hours 2-168)"},
+                    status_code=400)
+            s["baseload"] = base
     if "downtime" in body:                 # null -> Override entfernen (Defaults greifen)
         if body["downtime"] is None:
             s.pop("downtime", None)
@@ -1386,6 +1508,7 @@ def api_delete_sensor(sid: str, req: Request):
     if sid in SENSORS:
         del SENSORS[sid]
         save_sensors()
+    _first_ts.pop(sid, None)
     return {"ok": True}
 
 
@@ -1603,12 +1726,14 @@ async def api_set_config(req: Request):
         if isinstance(body.get("defaults"), dict):
             dfl = CONFIG.setdefault("defaults", {})
             bd = body["defaults"]
-            if "leak" in bd:
-                leak = norm_leak(bd["leak"])
-                if leak is None:
+            if "baseload" in bd:
+                base = norm_baseload(bd["baseload"])
+                if base is None:
                     return JSONResponse(
-                        {"ok": False, "error": "bad leak (0 <= min < active)"}, status_code=400)
-                dfl["leak"] = leak
+                        {"ok": False, "error": "bad baseload (min_nl_h > 0, hours 2-168)"},
+                        status_code=400)
+                dfl["baseload"] = base
+                dfl.pop("leak", None)      # Alt-Regel (Nl/min) wird nicht mehr ausgewertet
             if "downtime" in bd:
                 dt = norm_downtime(bd["downtime"])
                 if dt is None:
@@ -1697,6 +1822,49 @@ def _do_restart() -> None:
         print(f"[restart] Helfer-Start fehlgeschlagen: {exc} — beende trotzdem")
     with _lock:                            # keine halbe DB-Transaktion abschneiden
         os._exit(0)
+
+
+# ------------------------------------------------------- Zeitreihen (Graphen)
+@app.get("/api/series")
+def api_series(start: int, end: int, res: str = "hour"):
+    """Verbrauch je Stunde/Tag aller zugeordneten Sensoren im Fenster [start, end).
+
+    start/end: Unix-Sekunden. Liefert {res, t:[ms je Bucket-Beginn], sensors:{id:[Nl]}}
+    — die Datenbasis der zoom- und verschiebbaren Graphen (read-only).
+    """
+    if res not in ("hour", "day"):
+        return JSONResponse({"ok": False, "error": "res must be hour|day"}, status_code=400)
+    now_ts = int(time.time())
+    end = min(int(end), now_ts + 3600)
+    start = int(start)
+    max_span = (62 if res == "hour" else 800) * 86400
+    if end <= start or end - start > max_span:
+        return JSONResponse({"ok": False, "error": "bad range"}, status_code=400)
+
+    if res == "hour":
+        edges = list(range(hour_start(start), end, 3600))
+        edges.append(edges[-1] + 3600)
+    else:                                   # Tagesgrenzen in Ortszeit (Sommerzeit-fest)
+        day = datetime.fromtimestamp(start).replace(hour=0, minute=0, second=0, microsecond=0)
+        edges = []
+        while not edges or edges[-1] < end:
+            edges.append(int(day.timestamp()))
+            day = (day + timedelta(days=1, hours=3)).replace(hour=0)
+    sel = [s["id"] for s in list(SENSORS.values()) if s.get("gas")]
+    out: dict[str, list[float]] = {}
+    with db() as c:
+        for sid in sel:
+            rows = c.execute(
+                "SELECT hour_ts, nl FROM hourly WHERE machine=? AND hour_ts>=? AND hour_ts<?"
+                " ORDER BY hour_ts", (sid, edges[0], edges[-1])).fetchall()
+            vals = [0.0] * (len(edges) - 1)
+            i = 0
+            for ts, nl in rows:
+                while ts >= edges[i + 1]:
+                    i += 1
+                vals[i] += nl
+            out[sid] = [round(v, 1) for v in vals]
+    return {"res": res, "t": [e * 1000 for e in edges[:-1]], "sensors": out}
 
 
 # ------------------------------------------------------------------ CSV-Export
