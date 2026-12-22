@@ -89,7 +89,14 @@ def load_sensors() -> None:
 
 
 def _write_json(path: Path, payload) -> None:
-    """Atomar schreiben (tmp + rename), damit ein Absturz keine halbe Datei hinterlässt."""
+    """Atomar schreiben (tmp + rename), damit ein Absturz keine halbe Datei hinterlässt.
+
+    Symlinks werden aufgeloest: Im Docker-Image zeigen config.json und sensors.json
+    ins /data-Volume. Ein rename auf den Link selbst wuerde ihn durch eine Datei im
+    Container ersetzen — die Einstellungen gingen dann beim naechsten Neuaufbau des
+    Containers verloren.
+    """
+    path = Path(os.path.realpath(path))
     tmp = path.with_suffix(path.suffix + ".tmp")
     tmp.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     tmp.replace(path)
