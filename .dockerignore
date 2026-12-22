@@ -1,0 +1,19 @@
+.git/
+.claude/
+.serena/
+__pycache__/
+*.pyc
+
+# Local credentials and runtime data must never be copied into an image.
+firmware/secrets.yaml
+firmware/.esphome/
+dashboard/backend/config.json
+dashboard/backend/mqtt_passwd
+dashboard/backend/backups/
+dashboard/backend/gas.db
+dashboard/backend/gas.db-wal
+dashboard/backend/gas.db-shm
+dashboard/backend/argon.db
+dashboard/backend/argon.db-wal
+dashboard/backend/argon.db-shm
+runtime/

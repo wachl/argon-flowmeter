@@ -33,6 +33,23 @@
     ovTitle:'Werksübersicht', ovSub:'Gas-Telemetrie Produktionshalle · {0}',
     kCons:'VERBRAUCH · {0}', kCost:'GAS-KOSTEN', kCostSub:'{0} m³ · {1}', allGases:'alle Gase',
     kLive:'LIVE-DURCHFLUSS', kLiveSub:'{0} von {1} Anlagen beziehen Gas',
+    kTodaySub:'seit 0 Uhr · {0} von {1} Anlagen beziehen gerade Gas', thToday:'Heute', kLast30:'LETZTE 30 TAGE',
+    infoFlow:'Durchfluss aktuell', sinceFirst:'Daten seit {0}',
+    zPerHour:'{0} pro Stunde', zPerDay:'{0} pro Tag', zTotal:'Summe', zLoading:'Lade Daten …',
+    zHint:'Mausrad: Zoom · Ziehen: Verschieben · Doppelklick: Zurücksetzen',
+    zLeft:'Früher', zRight:'Später', zIn:'Hineinzoomen', zOut:'Herauszoomen', zResetTip:'Zurück zum gewählten Zeitraum',
+    alBase:'Dauerverbrauch', alBaseDetail:'Anlage geht nicht mehr auf null',
+    alBaseBanner:'Dauerverbrauch erkannt — mögliches Leck.',
+    alBaseBanner2:'Seit mindestens {0} h durchgehend Verbrauch, zuletzt Ø {1} Nl/h (≈ {2} pro Tag). Alarm seit {3}.',
+    alLeakOld:'Leerlauf / Leck (alte Regel)',
+    thrBase:'Dauerverbrauch', thrBaseVal:'≥ {0} Nl/h über {1} h', thrOverVal2:'+{0} % Warnung · +{1} % kritisch',
+    thrOverWait:'ab 4 Wochen Daten', thrDtVal:'{0} Nl Warnung · {1} Nl kritisch', thrPerm:'Dauerfluss: Grundlast {0} Nl/h wird abgezogen',
+    stPerm:'DAUERFLUSS', permTip:'Geht nie auf null — Sensor prüfen',
+    permBanner:'Dieser Sensor geht nie auf null — vermutlich falsch konfiguriert.',
+    permBanner2:'In den letzten 14 Tagen nur {0} % Stunden ohne Verbrauch, Grundlast ca. {1} Nl/h (≈ {2} pro Tag). Der Dauerverbrauchs-Alarm ist hier ausgesetzt, Downtime-Alarme werten nur den Verbrauch oberhalb der Grundlast. Bitte Sensor-Konfiguration und Nullpunkt prüfen.',
+    baseCustom:'Dauerverbrauch individuell (Standard: ≥ {0} Nl/h über {1} h)', baseFrom:'Alarm ab', baseUnit:'Nl/h, durchgehend über', baseHours:'Stunden',
+    thBaseMin:'Dauerverbr. ab', thBaseHours:'über', baseDefault:'Dauerverbrauch',
+    tvNow:'aktuell', tvTodayUnit:'m³ heute',
     kAlarms:'AKTIVE ALARME', kAlarmsSub:'{0} kritisch · {1} Warnung · ', viewLink:'ansehen',
     trendTitle:'Verbrauchs-Trend', trendPerDay:'{0} pro Tag', trendPerHour:'{0} pro Stunde', allDeptsSub:'alle Abteilungen',
     alarmsCard:'Aktive Alarme', historyLink:'Historie →', noActiveAlarms:'Keine aktiven Alarme.',
@@ -78,7 +95,7 @@
     noAlarmsFilter:'Keine Alarme in dieser Ansicht.',
     st30:'ALARME · LETZTE 30 TAGE', st30Sub:'{0} kritisch · {1} Warnung',
     mttr:'MITTLERE LÖSUNGSZEIT', mttrSub:'{0} auto-aufgelöst · {1} manuell',
-    waste:'GESCH. VERLUST DURCH LECKS', wasteSub:'aus Leerlauf-/Leck-Alarmen · 30 Tage', wasteNone:'keine Leck-Alarme · 30 Tage',
+    waste:'GESCH. VERLUST DURCH DAUERVERBRAUCH', wasteSub:'aus Dauerverbrauchs-/Leck-Alarmen · 30 Tage', wasteNone:'keine solchen Alarme · 30 Tage',
     // Berichte
     repTitle:'Berichte', repSub:'Monatsverbrauch & Kosten aus den Stundendaten',
     ytd:'JAHR {0}', ytdSub:'{0} € gesamt', mavg:'MONATSMITTEL', mavgSub:'{0} € / Monat · volle Monate',
@@ -187,8 +204,8 @@
     regLoadFail:'Sensor-Liste nicht ladbar: ', cfgLoadFail:'Konfiguration nicht ladbar: ', histLoadFail:'Historie nicht ladbar: ',
     // TV
     tvTitle:'GAS MONITORING · PRODUKTIONSHALLE', tvOnline:'{0}/{1} ONLINE', tvToday:'heute', tv7d:'7 T',
-    tvFlow:'DURCHFLUSS · LETZTE 24 H', tvAlarms:'ALARME', tvNoAlarms:'KEINE AKTIVEN ALARME',
-    tvDeptCons:'VERBRAUCH JE ABTEILUNG · 7 T', tvActive:'{0} AKTIV', tvLeak:'LECK?', tvOffline:'OFFLINE'
+    tvFlow:'VERBRAUCH · LETZTE 24 H', tvAlarms:'ALARME', tvNoAlarms:'KEINE AKTIVEN ALARME',
+    tvDeptCons:'VERBRAUCH JE ABTEILUNG · 7 T', tvActive:'{0} AKTIV', tvLeak:'DAUERVERBRAUCH', tvOffline:'OFFLINE'
   },
   en: {
     brandSub:'iwb · Production hall',
@@ -210,6 +227,23 @@
     ovTitle:'Plant overview', ovSub:'Shopfloor gas telemetry · {0}',
     kCons:'CONSUMPTION · {0}', kCost:'GAS COST', kCostSub:'{0} m³ · {1}', allGases:'all gases',
     kLive:'LIVE FLOW', kLiveSub:'{0} of {1} machines drawing gas',
+    kTodaySub:'since midnight · {0} of {1} machines drawing gas now', thToday:'Today', kLast30:'LAST 30 DAYS',
+    infoFlow:'Current flow', sinceFirst:'data since {0}',
+    zPerHour:'{0} per hour', zPerDay:'{0} per day', zTotal:'Total', zLoading:'Loading data …',
+    zHint:'Wheel: zoom · drag: pan · double-click: reset',
+    zLeft:'Earlier', zRight:'Later', zIn:'Zoom in', zOut:'Zoom out', zResetTip:'Back to the selected range',
+    alBase:'Continuous consumption', alBaseDetail:'Machine no longer drops to zero',
+    alBaseBanner:'Continuous consumption detected — possible leak.',
+    alBaseBanner2:'Consuming without a break for at least {0} h, recently avg {1} Nl/h (≈ {2} per day). Alarm since {3}.',
+    alLeakOld:'Idle flow / leak (old rule)',
+    thrBase:'Continuous consumption', thrBaseVal:'≥ {0} Nl/h for {1} h', thrOverVal2:'+{0}% warning · +{1}% critical',
+    thrOverWait:'needs 4 weeks of data', thrDtVal:'{0} Nl warning · {1} Nl critical', thrPerm:'Permanent flow: base load {0} Nl/h is subtracted',
+    stPerm:'PERMANENT FLOW', permTip:'Never drops to zero — check sensor',
+    permBanner:'This sensor never drops to zero — probably misconfigured.',
+    permBanner2:'Only {0}% of hours without consumption in the last 14 days, base load approx. {1} Nl/h (≈ {2} per day). The continuous-consumption alarm is suspended here; downtime alarms only count consumption above the base load. Please check sensor configuration and zero point.',
+    baseCustom:'Custom continuous-consumption rule (default: ≥ {0} Nl/h for {1} h)', baseFrom:'Alarm from', baseUnit:'Nl/h, continuously for', baseHours:'hours',
+    thBaseMin:'Cont. cons. from', thBaseHours:'for', baseDefault:'Continuous consumption',
+    tvNow:'now', tvTodayUnit:'m³ today',
     kAlarms:'ACTIVE ALARMS', kAlarmsSub:'{0} critical · {1} warning · ', viewLink:'view',
     trendTitle:'Consumption trend', trendPerDay:'{0} per day', trendPerHour:'{0} per hour', allDeptsSub:'all departments',
     alarmsCard:'Active alarms', historyLink:'History →', noActiveAlarms:'No active alarms.',
@@ -251,7 +285,7 @@
     noAlarmsFilter:'No alarms in this view.',
     st30:'ALARMS · LAST 30 DAYS', st30Sub:'{0} critical · {1} warning',
     mttr:'MEAN TIME TO RESOLVE', mttrSub:'{0} auto-resolved · {1} manual',
-    waste:'EST. GAS WASTE FROM LEAKS', wasteSub:'from idle-flow/leak alarms · 30 d', wasteNone:'no leak alarms · 30 d',
+    waste:'EST. WASTE FROM CONTINUOUS CONSUMPTION', wasteSub:'from continuous-consumption/leak alarms · 30 d', wasteNone:'no such alarms · 30 d',
     repTitle:'Reports', repSub:'Monthly consumption & cost from the hourly data',
     ytd:'YEAR {0}', ytdSub:'{0} € total', mavg:'MONTHLY AVERAGE', mavgSub:'{0} € / month · complete months',
     gasSplitK:'GAS SPLIT · {0}', sinceStart:'SINCE RECORDING', sinceSub:'since {0}',
@@ -353,8 +387,8 @@
     loginRequired:'Sign-in required', loginFirst:'Please sign in first.',
     regLoadFail:'Sensor list not loadable: ', cfgLoadFail:'Configuration not loadable: ', histLoadFail:'History not loadable: ',
     tvTitle:'GAS MONITORING · PRODUCTION HALL', tvOnline:'{0}/{1} ONLINE', tvToday:'today', tv7d:'7 d',
-    tvFlow:'FLOW · LAST 24 H', tvAlarms:'ALARMS', tvNoAlarms:'NO ACTIVE ALARMS',
-    tvDeptCons:'CONSUMPTION BY DEPARTMENT · 7 D', tvActive:'{0} ACTIVE', tvLeak:'LEAK?', tvOffline:'OFFLINE'
+    tvFlow:'CONSUMPTION · LAST 24 H', tvAlarms:'ALARMS', tvNoAlarms:'NO ACTIVE ALARMS',
+    tvDeptCons:'CONSUMPTION BY DEPARTMENT · 7 D', tvActive:'{0} ACTIVE', tvLeak:'CONTINUOUS', tvOffline:'OFFLINE'
   }};
   const t = (k, ...a) => {
     let s = (L[S.lang] && L[S.lang][k]) ?? L.de[k] ?? k;
@@ -453,19 +487,24 @@
   };
   const trendPct = ms => { let c=0,p=0; ms.forEach(m=>{const x=curPrev(m); c+=x.cur; p+=x.prev;}); return p<=0?0:(c-p)/p*100; };
   const machineCurrent = m => Math.max(0, m.flow||0);
+  const dayNl = m => (m.hourly||[]).reduce((a,b)=>a+b,0);            // Verbrauch heute (seit 0 Uhr)
+  const isPerm = m => !!(m.profile && m.profile.permanent);          // Dauerfluss: geht nie auf null
+  const isActive = m => machineCurrent(m)>0.3 && !isPerm(m);
   const levelColor = l => l==='critical'?'var(--danger)':'var(--warn)';
   const trendColor = tr => tr>15?'var(--danger)':tr>0.5?'var(--warn)':tr<-0.5?'var(--good)':'var(--mute)';
   const trendTxt = tr => (tr>=0?'▲ ':'▼ ')+Math.abs(tr).toFixed(0)+'%';
   const statusOf = m => {
     const an = m.anomaly;
     if(an) return {label:t('stAlert'), color:levelColor(an.level), anim:'blink 1.4s ease-in-out infinite'};
+    if(isPerm(m) && m.status==='online') return {label:t('stPerm'), color:'var(--warn)', anim:'none'};
     if(machineCurrent(m)>0.3) return {label:t('stRun'), color:'var(--good)', anim:'pulse 2.2s ease-in-out infinite'};
     if(m.status==='online') return {label:t('stIdle'), color:'var(--mute)', anim:'none'};
     return {label:t('stOff'), color:'var(--danger)', anim:'blink 1.4s ease-in-out infinite'};
   };
   const ALERT_META = () => ({
     over:     {title:t('alOver'),    detail:v=>t('alOverDetail', Math.round(v*100)), val:v=>'+'+Math.round(v*100)+'%'},
-    leak:     {title:t('alLeak'),    detail:_=>t('alLeakDetail'),                    val:v=>fmtNum(v,1)+' Nl/min'},
+    base:     {title:t('alBase'),    detail:_=>t('alBaseDetail'),                    val:v=>fmtNum(v,v<10?1:0)+' Nl/h'},
+    leak:     {title:t('alLeakOld'), detail:_=>t('alLeakDetail'),                    val:v=>fmtNum(v,1)+' Nl/min'},
     downtime: {title:t('alDown'),    detail:_=>t('alDownDetail'),                    val:v=>fmtM3(v)},
     offline:  {title:t('alOffline'), detail:_=>t('alOfflineDetail'),                 val:v=>v>=120?fmtNum(v/60,1)+' h':fmtNum(v,0)+' min'}
   });
@@ -486,7 +525,7 @@
   function go(hash){ if(location.hash===hash){ onRoute(); } else location.hash = hash; }
   function onRoute(){
     S.view = parseHash();
-    S.hover = -1;
+    Z.custom = false; Z.hover = -1;      // neuer Bildschirm -> Graph zurück auf den gewählten Zeitraum
     if(S.view.name==='alarms' || S.view.name==='machine') loadHist(true).then(render);
     if(S.view.name==='reports'){ loadHist(false); loadMonthly(true).then(render); }
     if(S.view.name==='admin') loadAdmin();
@@ -497,72 +536,214 @@
   const ADM_TABS = ['sensors','depts','prices','broker','system'];
 
   // ------------------------------------------------------------------- charts
-  const CW=880, CH=230, PL=46, PR=14, PT=12, PB=28;
-  let CHART = null;   // aktueller Linien-Chart-Kontext {series:[{color,vals,name}], labels}
-  function lineChartSVG(){
-    if(!CHART) return '';
-    const {series, labels} = CHART;
-    const n = labels.length, iw=CW-PL-PR, ih=CH-PT-PB, base=PT+ih;
-    let max = 0; series.forEach(s=>s.vals.forEach(v=>{ if(v>max) max=v; }));
-    max = Math.max(max*1.15, 1e-6);
-    const X=i=> n<=1 ? PL+iw/2 : PL + i*(iw/(n-1));
-    const Y=v=> PT+ih - (v/max)*ih;
-    let out=`<svg viewBox="0 0 ${CW} ${CH}" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" style="display:block;overflow:visible">`;
-    const rows=4;
-    for(let r=0;r<=rows;r++){ const yy=PT+ih*(r/rows), val=max*(1-r/rows);
-      out+=`<line x1="${PL}" y1="${yy}" x2="${CW-PR}" y2="${yy}" stroke="var(--grid)" stroke-width="1"/>`;
-      out+=`<text x="${PL-8}" y="${yy+4}" text-anchor="end" font-size="11" fill="var(--mute)" font-family="var(--mono)">${esc(axisFmt(val))}</text>`;
-    }
-    const step=Math.max(1,Math.ceil(n/8));
-    for(let i=0;i<n;i+=step) out+=`<text x="${X(i)}" y="${CH-8}" text-anchor="middle" font-size="10.5" fill="var(--mute)" font-family="var(--mono)">${esc(labels[i])}</text>`;
-    series.forEach((s,si)=>{
-      let line='';
-      s.vals.forEach((v,i)=>{ line+=(i?'L':'M')+X(i).toFixed(1)+','+Y(v).toFixed(1)+' '; });
-      if(si===0){
-        let area=`M${X(0).toFixed(1)},${base} `;
-        s.vals.forEach((v,i)=>{ area+='L'+X(i).toFixed(1)+','+Y(v).toFixed(1)+' '; });
-        area+=`L${X(n-1).toFixed(1)},${base} Z`;
-        out+=`<path d="${area}" fill="${s.color}" fill-opacity="0.08" stroke="none"/>`;
-      }
-      out+=`<path d="${line}" fill="none" stroke="${s.color}" stroke-width="${si===0?2.5:2}" stroke-linejoin="round" stroke-linecap="round"/>`;
+  // Zoom- und verschiebbarer Verbrauchs-Graph (Volumen je Stunde/Tag, gestapelt).
+  // Fenster [Z.start, Z.end] in ms; Daten kommen aus /api/series (alle Sensoren),
+  // die Serien (welche Sensoren, Farbe) legt der jeweilige Bildschirm in Z.spec fest.
+  const ZC = {W:880, H:250, PL:50, PR:14, PT:14, PB:30};
+  const HOUR = 36e5, DAY = 864e5;
+  const RANGE_MS = {'24h':DAY, '7d':7*DAY, '30d':30*DAY};
+  const Z_MIN = 6*HOUR, Z_MAX = 400*DAY;
+  const Z = {start:0, end:0, custom:false, data:null, spec:null, hover:-1, drag:null,
+             loading:false, again:false, lastFetch:0, timer:null};
+  function zReset(){ const now=Date.now(); Z.end=now; Z.start=now-RANGE_MS[S.range]; Z.custom=false; }
+  const zRes = () => (Z.end-Z.start) <= 8*DAY ? 'hour' : 'day';
+  function zSet(start, span){
+    const now=Date.now();
+    span=Math.max(Z_MIN, Math.min(Z_MAX, span));
+    let end=start+span;
+    if(end>now){ end=now; start=end-span; }
+    Z.start=start; Z.end=end; Z.custom=true;
+    zPaint();
+    clearTimeout(Z.timer); Z.timer=setTimeout(zEnsure, 120);
+  }
+  async function zFetch(){
+    if(Z.loading){ Z.again=true; return; }
+    Z.loading=true;
+    const res=zRes(), span=Z.end-Z.start, pad=Math.min(span, 200*DAY);
+    const from=Z.start-pad, to=Math.min(Z.end+pad, Date.now()+HOUR);
+    try{
+      const r=await fetch('api/series?res='+res+'&start='+Math.floor(from/1000)+'&end='+Math.ceil(to/1000), {cache:'no-store'});
+      if(r.ok){ const j=await r.json(); Z.data={res:j.res, t:j.t, sensors:j.sensors, from, to}; }
+    }catch(e){}
+    Z.lastFetch=Date.now(); Z.loading=false;
+    zPaint();
+    if(Z.again){ Z.again=false; zEnsure(); }
+  }
+  function zEnsure(){
+    if(!document.getElementById('zchart')) return;
+    const d=Z.data, now=Date.now();
+    const ok = d && d.res===zRes() && d.from<=Z.start && d.to>=Math.min(Z.end, now);
+    const live = Z.end>=now-2*HOUR;
+    if(!ok || (live && now-Z.lastFetch>30000)) zFetch();
+  }
+  // Serienwerte in der gewählten Einheit + Kennzahlen des sichtbaren Fensters
+  function zCalc(){
+    const d=Z.data, sp=Z.spec; if(!d||!sp) return null;
+    const by={}; allSensors().forEach(m=>{ by[m.id]=m; });
+    const n=d.t.length;
+    const bw=i=> i+1<n ? d.t[i+1]-d.t[i] : (d.res==='hour'?HOUR:DAY);
+    const series=sp.series.map(s=>{
+      const vals=new Array(n).fill(0);
+      s.ids.forEach(id=>{ const a=d.sensors[id], m=by[id]; if(!a||!m) return;
+        for(let i=0;i<n;i++) vals[i]+=unitVal(a[i]||0, m.gas); });
+      return {name:s.name, color:s.color, vals};
     });
-    if(series.length && series[0].vals.length){
-      const s0=series[0], li=s0.vals.length-1;
-      out+=`<circle cx="${X(li)}" cy="${Y(s0.vals[li])}" r="4.5" fill="${s0.color}" stroke="var(--panel)" stroke-width="2"/>`;
+    let i0=0; while(i0<n && d.t[i0]+bw(i0)<=Z.start) i0++;
+    let i1=n-1; while(i1>=0 && d.t[i1]>=Z.end) i1--;
+    let max=0, sum=0;
+    for(let i=i0;i<=i1;i++){ let s=0; series.forEach(q=>{ s+=q.vals[i]; }); sum+=s; if(s>max) max=s; }
+    const small = S.unit==='m3' && max<1;             // kleine Volumina in Nl statt m³
+    return {t:d.t, n, bw, series, i0, i1, max, sum, small, res:d.res};
+  }
+  const zFmt = (v, small) => S.unit==='eur' ? fmtNum(v, v<10?2:0)+' €'
+    : small ? fmtNum(v*1000, v*1000<10?1:0)+' Nl' : fmtM3(v*1000);
+  function zNice(x){ const p=Math.pow(10, Math.floor(Math.log10(x))), f=x/p;
+    return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*p; }
+  const zDM = d => d.getDate()+'.'+(d.getMonth()+1)+'.';
+  const zHM = d => String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+  function zTicks(){
+    const target=(Z.end-Z.start)/8;
+    const steps=[HOUR,2*HOUR,3*HOUR,6*HOUR,12*HOUR,DAY,2*DAY,7*DAY,14*DAY,30*DAY,60*DAY];
+    const step=steps.find(s=>s>=target)||steps[steps.length-1];
+    const out=[], d=new Date(Z.start); d.setMinutes(0,0,0);
+    if(step<DAY){
+      const sh=step/HOUR; d.setHours(Math.floor(d.getHours()/sh)*sh);
+      for(let g=0; d.getTime()<=Z.end && g<500; g++){
+        if(d.getTime()>=Z.start) out.push({ms:d.getTime(), lbl:d.getHours()===0?zDM(d):zHM(d), major:d.getHours()===0});
+        d.setHours(d.getHours()+sh);
+      }
+    }else{
+      const sd=step/DAY; d.setHours(0);
+      const dayNo=Math.round((d.getTime()-d.getTimezoneOffset()*6e4)/DAY);
+      d.setDate(d.getDate()-(dayNo%sd));              // festes Raster -> Ticks wandern beim Verschieben mit
+      for(let g=0; d.getTime()<=Z.end && g<500; g++){
+        if(d.getTime()>=Z.start) out.push({ms:d.getTime(), lbl:zDM(d), major:false});
+        d.setDate(d.getDate()+sd);
+      }
     }
-    const hv=S.hover;
-    if(hv>=0 && hv<n){
-      const hx=X(hv);
-      out+=`<line x1="${hx}" y1="${PT}" x2="${hx}" y2="${base}" stroke="var(--brand)" stroke-width="1" stroke-dasharray="3 3" opacity="0.55"/>`;
-      series.forEach(s=>{ out+=`<circle cx="${hx}" cy="${Y(s.vals[hv])}" r="4" fill="${s.color}" stroke="var(--panel)" stroke-width="2"/>`; });
-      const rowsN=series.length, tw=170, th=24+rowsN*17;
-      let tx=hx+12; if(tx+tw>CW-PR) tx=hx-12-tw; if(tx<PL)tx=PL;
-      const ty=PT+4;
-      out+=`<rect x="${tx}" y="${ty}" width="${tw}" height="${th}" rx="7" fill="var(--panel)" stroke="var(--border)"/>`;
-      out+=`<text x="${tx+12}" y="${ty+16}" font-size="11" fill="var(--mute)" font-family="var(--mono)">${esc(labels[hv])}</text>`;
-      series.forEach((s,i)=>{
-        out+=`<circle cx="${tx+16}" cy="${ty+27+i*17}" r="3.5" fill="${s.color}"/>`;
-        out+=`<text x="${tx+26}" y="${ty+31+i*17}" font-size="11" fill="var(--dim)" font-family="var(--sans)">${esc(s.name)}</text>`;
-        out+=`<text x="${tx+tw-10}" y="${ty+31+i*17}" text-anchor="end" font-size="11.5" font-weight="600" fill="var(--text)" font-family="var(--mono)">${esc(fmtUnitVal(s.vals[hv]))}</text>`;
-      });
-    }
-    out+='</svg>';
     return out;
   }
-  function paintChart(){ const host=document.getElementById('chart-host'); if(host) host.innerHTML=lineChartSVG(); }
-  function chartIndexFromEvent(ev){
-    const svg=ev.currentTarget.querySelector('svg'); if(!svg || !CHART) return -1;
-    const r=svg.getBoundingClientRect(); const n=CHART.labels.length; const iw=CW-PL-PR;
-    const vbx=(ev.clientX-r.left)/r.width*CW;
-    let i=Math.round((vbx-PL)/(n<=1?iw:iw/(n-1)));
-    return Math.max(0,Math.min(n-1,i));
+  function zInfo(){
+    const c=zCalc();
+    const f=ms=>{ const d=new Date(ms); return WD()[d.getDay()]+' '+zDM(d)+' '+zHM(d); };
+    let s=f(Z.start)+' – '+f(Z.end);
+    if(c){ const u=S.unit==='eur'?'€':c.small?'Nl':'m³';
+      s+=' · '+t(c.res==='hour'?'zPerHour':'zPerDay', u)+' · Σ '+zFmt(c.sum, false); }
+    return s;
   }
-  function bindChartHover(){
-    const host=document.getElementById('chart-host');
-    if(!host) return;
-    host.addEventListener('mousemove',ev=>{ const i=chartIndexFromEvent(ev); if(i!==S.hover){S.hover=i; paintChart();} });
-    host.addEventListener('mouseleave',()=>{ if(S.hover!==-1){S.hover=-1; paintChart();} });
+  function zSVG(){
+    const {W,H,PL,PR,PT,PB}=ZC, iw=W-PL-PR, ih=H-PT-PB, base=PT+ih, span=Z.end-Z.start;
+    const X=ms=>PL+(ms-Z.start)/span*iw;
+    const mono='font-family="var(--mono)"';
+    let out=`<svg viewBox="0 0 ${W} ${H}" width="100%" preserveAspectRatio="xMidYMid meet" style="display:block">`;
+    const c=zCalc();
+    if(!c) return out+`<text x="${W/2}" y="${H/2}" text-anchor="middle" font-size="12" fill="var(--mute)">${esc(t('zLoading'))}</text></svg>`;
+    const k=c.small?1000:1;
+    const max=zNice(Math.max(c.max*k*1.08, 1e-9));
+    const Y=v=>PT+ih-(v*k/max)*ih;
+    const dec=max>=20?0:max>=2?1:2;
+    for(let r=0;r<=4;r++){ const yy=PT+ih*(r/4), val=max*(1-r/4);
+      out+=`<line x1="${PL}" y1="${yy}" x2="${W-PR}" y2="${yy}" stroke="var(--grid)" stroke-width="1"/>`;
+      out+=`<text x="${PL-8}" y="${yy+4}" text-anchor="end" font-size="11" fill="var(--mute)" ${mono}>${esc(fmtNum(val,dec))}</text>`;
+    }
+    zTicks().forEach(tk=>{ const x=X(tk.ms).toFixed(1);
+      out+=`<line x1="${x}" y1="${PT}" x2="${x}" y2="${base}" stroke="var(--grid)" stroke-width="1" ${tk.major?'':'stroke-dasharray="2 4"'}/>`;
+      out+=`<text x="${x}" y="${H-9}" text-anchor="middle" font-size="10.5" font-weight="${tk.major?700:400}" fill="${tk.major?'var(--dim)':'var(--mute)'}" ${mono}>${esc(tk.lbl)}</text>`;
+    });
+    out+=`<clipPath id="zclip"><rect x="${PL}" y="${PT-4}" width="${iw}" height="${ih+4}"/></clipPath><g clip-path="url(#zclip)">`;
+    for(let i=c.i0;i<=c.i1;i++){
+      const x0=X(c.t[i]), x1=X(c.t[i]+c.bw(i)), gap=Math.min(2,(x1-x0)*0.15);
+      if(i===Z.hover) out+=`<rect x="${x0.toFixed(1)}" y="${PT}" width="${(x1-x0).toFixed(1)}" height="${ih}" fill="var(--brand)" fill-opacity="0.07"/>`;
+      let acc=0;
+      c.series.forEach(q=>{ const v=q.vals[i]; if(!(v>0)) return;
+        const y1=Y(acc+v), y0=Y(acc); acc+=v;
+        out+=`<rect x="${(x0+gap/2).toFixed(1)}" y="${y1.toFixed(1)}" width="${Math.max(0.6,x1-x0-gap).toFixed(1)}" height="${Math.max(0.8,y0-y1).toFixed(1)}" fill="${q.color}"/>`;
+      });
+    }
+    const nowX=X(Date.now());
+    if(nowX<=W-PR) out+=`<line x1="${nowX.toFixed(1)}" y1="${PT}" x2="${nowX.toFixed(1)}" y2="${base}" stroke="var(--mute)" stroke-width="1" stroke-dasharray="3 3"/>`;
+    out+='</g>';
+    const hv=Z.hover;
+    if(hv>=c.i0 && hv<=c.i1 && !Z.drag){
+      const d0=new Date(c.t[hv]), d1=new Date(c.t[hv]+c.bw(hv));
+      const head=WD()[d0.getDay()]+' '+zDM(d0)+(c.res==='hour'?' '+zHM(d0)+'–'+zHM(d1):'');
+      const rows=c.series.filter(q=>c.series.length===1||q.vals[hv]>0).map(q=>({name:q.name,color:q.color,v:q.vals[hv]}));
+      let tot=0; c.series.forEach(q=>{ tot+=q.vals[hv]; });
+      if(c.series.length>1) rows.push({name:t('zTotal'), color:null, v:tot});
+      const tw=190, th=26+rows.length*17, cx=(X(c.t[hv])+X(c.t[hv]+c.bw(hv)))/2;
+      let tx=cx+12; if(tx+tw>W-PR) tx=cx-12-tw; if(tx<PL) tx=PL;
+      const ty=PT+2;
+      out+=`<g pointer-events="none"><rect x="${tx}" y="${ty}" width="${tw}" height="${th}" rx="7" fill="var(--panel)" stroke="var(--border)"/>`;
+      out+=`<text x="${tx+12}" y="${ty+17}" font-size="11" fill="var(--mute)" ${mono}>${esc(head)}</text>`;
+      rows.forEach((r,i)=>{ const yy=ty+34+i*17;
+        if(r.color) out+=`<circle cx="${tx+16}" cy="${yy-4}" r="3.5" fill="${r.color}"/>`;
+        out+=`<text x="${tx+26}" y="${yy}" font-size="11" font-weight="${r.color?400:700}" fill="var(--dim)" font-family="var(--sans)">${esc(String(r.name).slice(0,18))}</text>`;
+        out+=`<text x="${tx+tw-10}" y="${yy}" text-anchor="end" font-size="11.5" font-weight="600" fill="var(--text)" ${mono}>${esc(zFmt(r.v, r.v<1))}</text>`;
+      });
+      out+='</g>';
+    }
+    return out+'</svg>';
   }
+  function zPaint(){
+    const host=document.getElementById('zchart'); if(host) host.innerHTML=zSVG();
+    const info=document.getElementById('z-info'); if(info) info.textContent=zInfo();
+  }
+  // Karte mit Graph + Bedienleiste; spec = {series:[{name,color,ids:[Sensor-IDs]}]}
+  function zCardHTML(title, spec, legendHtml){
+    Z.spec=spec;
+    if(!Z.custom) zReset();
+    const b=(v,lbl,tip)=>`<button class="btn" data-action="z" data-val="${v}" title="${esc(tip)}" style="padding:4px 10px;font:600 12px var(--mono)">${lbl}</button>`;
+    return `<div class="card card-chart" style="min-width:0">
+      <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:8px;flex-wrap:wrap">
+        <span style="font-size:14px;font-weight:700">${esc(title)}</span>
+        <span id="z-info" style="font-size:11.5px;color:var(--mute)">${esc(zInfo())}</span>
+        <span style="margin-left:auto;display:flex;gap:14px;font-size:11.5px;color:var(--dim);flex-wrap:wrap">${legendHtml||''}</span></div>
+      <div id="zchart" style="min-width:0;cursor:grab;touch-action:none;user-select:none">${zSVG()}</div>
+      <div style="display:flex;align-items:center;gap:6px;margin-top:8px;flex-wrap:wrap">
+        ${b('left','◀',t('zLeft'))}${b('right','▶',t('zRight'))}${b('out','−',t('zOut'))}${b('in','+',t('zIn'))}${b('reset','⟲',t('zResetTip'))}
+        <span style="margin-left:auto;font-size:11px;color:var(--mute)">${esc(t('zHint'))}</span></div>
+    </div>`;
+  }
+  function zAct(v){
+    const span=Z.end-Z.start, mid=(Z.start+Z.end)/2;
+    if(v==='reset'){ Z.custom=false; render(); return; }
+    if(v==='left') zSet(Z.start-span/2, span);
+    else if(v==='right') zSet(Z.start+span/2, span);
+    else { const ns=Math.max(Z_MIN, Math.min(Z_MAX, span*(v==='in'?0.6:1/0.6))); zSet(mid-ns/2, ns); }
+  }
+  function zMsFromEvent(ev, host){
+    const svg=host.querySelector('svg'); if(!svg) return null;
+    const r=svg.getBoundingClientRect(), iw=ZC.W-ZC.PL-ZC.PR;
+    return Z.start+((ev.clientX-r.left)/r.width*ZC.W-ZC.PL)/iw*(Z.end-Z.start);
+  }
+  const zHost = ev => (ev.target && ev.target.closest) ? ev.target.closest('#zchart') : null;
+  root.addEventListener('wheel', ev=>{
+    const host=zHost(ev); if(!host) return;
+    ev.preventDefault();
+    const span=Z.end-Z.start;
+    if(ev.shiftKey || Math.abs(ev.deltaX)>Math.abs(ev.deltaY)){
+      zSet(Z.start+Math.sign(ev.deltaX||ev.deltaY)*span*0.12, span); return; }
+    const ms=zMsFromEvent(ev, host); if(ms==null) return;
+    const ns=Math.max(Z_MIN, Math.min(Z_MAX, span*(ev.deltaY>0?1.25:0.8)));
+    zSet(ms-(ms-Z.start)*(ns/span), ns);
+  }, {passive:false});
+  root.addEventListener('pointerdown', ev=>{
+    const host=zHost(ev); if(!host || ev.button!==0) return;
+    const svg=host.querySelector('svg'); if(!svg) return;
+    const r=svg.getBoundingClientRect();
+    Z.drag={x:ev.clientX, start:Z.start, span:Z.end-Z.start, pxw:r.width*(ZC.W-ZC.PL-ZC.PR)/ZC.W};
+    ev.preventDefault();
+  });
+  window.addEventListener('pointermove', ev=>{
+    if(Z.drag){ zSet(Z.drag.start-(ev.clientX-Z.drag.x)/Z.drag.pxw*Z.drag.span, Z.drag.span); return; }
+    const host=zHost(ev);
+    let hv=-1;
+    if(host && Z.data){ const ms=zMsFromEvent(ev, host), tt=Z.data.t;
+      if(ms!=null && ms>=Z.start && ms<=Z.end){ for(let i=tt.length-1;i>=0;i--){ if(tt[i]<=ms){ hv=i; break; } } } }
+    if(hv!==Z.hover){ Z.hover=hv; zPaint(); }
+  });
+  window.addEventListener('pointerup', ()=>{ if(Z.drag){ Z.drag=null; zPaint(); } });
+  root.addEventListener('dblclick', ev=>{ if(zHost(ev)){ Z.custom=false; render(); } });
 
   function sparkSVG(vals,color,W,H,sw){
     W=W||92; H=H||24; sw=sw||1.5;
@@ -713,8 +894,9 @@
     const totalNl=flat.reduce((a,m)=>a+rangeNl(m),0);
     const totalCost=flat.reduce((a,m)=>a+rangeNl(m)/1000*priceOf(m.gas),0);
     const facTrend=trendPct(flat);
-    const liveFlow=flat.reduce((a,m)=>a+machineCurrent(m),0);
-    const activeN=flat.filter(m=>machineCurrent(m)>0.3).length;
+    const todayNl=flat.reduce((a,m)=>a+dayNl(m),0);
+    const todayCost=flat.reduce((a,m)=>a+dayNl(m)/1000*priceOf(m.gas),0);
+    const activeN=flat.filter(m=>isActive(m)).length;
     const al=gasAlarms();
     const alAct=al.filter(a=>a.state!=='ack');
     const critN=alAct.filter(a=>a.level==='critical').length;
@@ -731,26 +913,22 @@
         `<span style="color:${trendColor(facTrend)};font-weight:600">${esc(trendTxt(facTrend))}</span> ${esc(vsLabel())}`)
       + kpiCard(t('kCost'), esc(fmtNum(Math.round(totalCost),0)+' €'),
         costSplit || esc(t('kCostSub',(totalNl/1000).toFixed(0), S.gas==='all'?t('allGases'):gasName(S.gas))))
-      + kpiCard(t('kLive'), esc(fmtNum(liveFlow,1))+' <span style="font-size:15px">Nl/min</span>',
-        esc(t('kLiveSub',activeN,flat.length)), {color:'var(--brand)'})
+      + kpiCard(t('kToday'), esc(S.unit==='m3'?fmtM3(todayNl):fmtNum(todayCost,todayCost<10?2:0)+' €'),
+        esc(t('kTodaySub',activeN,flat.length)), {color:'var(--brand)'})
       + kpiCard(t('kAlarms'), esc(String(alAct.length)),
         esc(t('kAlarmsSub',critN,warnN))+`<button class="btn-link" data-action="nav" data-hash="#/alarms">${esc(t('viewLink'))}</button>`,
         {color:alAct.length?'var(--danger)':'var(--good)'});
 
     // Trend-Chart: eine Serie je Abteilung (größte zuerst, Fläche unter der größten)
-    const labels=labelsFor();
     const groups={};
     flat.forEach(m=>{ const k=m.deptId||'-'; (groups[k]=groups[k]||[]).push(m); });
     let series=Object.keys(groups).map(k=>{
-      const ms=groups[k], vals=new Array(labels.length).fill(0);
-      ms.forEach(m=>{ const b=bucketsFor(m); for(let i=0;i<labels.length;i++) vals[i]+=unitVal(b[i]||0,m.gas); });
-      return {name:k==='-'?t('noDeptGroup'):deptNameOf(k), color:k==='-'?'#93a1b4':deptColor(k), vals,
-              total:vals.reduce((a,b)=>a+b,0)};
+      const ms=groups[k];
+      return {name:k==='-'?t('noDeptGroup'):deptNameOf(k), color:k==='-'?'#93a1b4':deptColor(k),
+              ids:ms.map(m=>m.id), total:ms.reduce((a,m)=>a+rangeNl(m),0)};
     });
     series.sort((a,b)=>b.total-a.total);
-    CHART={series, labels};
-    const legend=series.map(s=>`<span style="white-space:nowrap"><span style="color:${s.color}">▬</span> ${esc(s.name)}</span>`).join('');
-    const perLbl = S.range==='24h' ? t('trendPerHour', S.unit==='m3'?'m³':'€') : t('trendPerDay', S.unit==='m3'?'m³':'€');
+    const legend=series.map(s=>`<span style="white-space:nowrap"><span style="color:${s.color}">■</span> ${esc(s.name)}</span>`).join('');
 
     // Aktive Alarme (Karte rechts)
     const alRows = al.length ? al.map(a=>alarmRowHTML(a,admin)).join('')
@@ -761,7 +939,7 @@
       const dm=flat.filter(m=>m.deptId===d.id);
       const nl=dm.reduce((a,m)=>a+rangeNl(m),0);
       const cost=dm.reduce((a,m)=>a+rangeNl(m)/1000*priceOf(m.gas),0);
-      const act=dm.filter(m=>machineCurrent(m)>0.3).length;
+      const act=dm.filter(m=>isActive(m)).length;
       const gases=[...new Set(dm.map(m=>gasShort(m.gas)))].join('/')||'—';
       const dAl=alarms().filter(a=>dm.some(m=>m.id===a.sensor));
       const offN=dAl.filter(a=>a.type==='offline'&&a.state!=='ack').length;
@@ -788,13 +966,7 @@
       ${unassignedBanner()}
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:16px;margin-bottom:18px">${kpis}</div>
       <div style="display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-bottom:18px">
-        <div class="card card-chart" style="min-width:0">
-          <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:12px;flex-wrap:wrap">
-            <span style="font-size:14px;font-weight:700">${esc(t('trendTitle'))}</span>
-            <span style="font-size:11.5px;color:var(--mute)">${esc(perLbl)} · ${esc(rangeLong())}</span>
-            <span style="margin-left:auto;display:flex;gap:14px;font-size:11.5px;color:var(--dim);flex-wrap:wrap">${legend}</span></div>
-          <div id="chart-host" style="min-width:0">${lineChartSVG()}</div>
-        </div>
+        ${zCardHTML(t('trendTitle'), {series}, legend)}
         <div class="card" style="display:flex;flex-direction:column;min-width:0">
           <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:11px">
             <span class="card-title">${esc(t('alarmsCard'))}</span>
@@ -819,18 +991,18 @@
   function machinesTableHTML(list, withDept){
     const dir=S.sortDir==='asc'?1:-1;
     let rows=list.map(m=>{ const consNl=rangeNl(m), cur=machineCurrent(m), tr=trendPct([m]);
-      return {m,consNl,cur,tr,st:statusOf(m)}; });
+      return {m,consNl,cur,tr,todayNl:dayNl(m),act:isActive(m),st:statusOf(m)}; });
     rows.sort((a,b)=>{ let x,y; switch(S.sortKey){
       case'name':x=a.m.name;y=b.m.name;return x<y?-dir:x>y?dir:0;
       case'gas':x=a.m.gas||'';y=b.m.gas||'';return x<y?-dir:x>y?dir:0;
       case'dept':x=a.m.deptName;y=b.m.deptName;return x<y?-dir:x>y?dir:0;
-      case'status':x=a.m.anomaly?2:(a.cur>0.3?1:0);y=b.m.anomaly?2:(b.cur>0.3?1:0);break;
-      case'flow':x=a.cur;y=b.cur;break; case'trend':x=a.tr;y=b.tr;break;
+      case'status':x=a.m.anomaly?2:(a.act?1:0);y=b.m.anomaly?2:(b.act?1:0);break;
+      case'today':x=a.todayNl;y=b.todayNl;break; case'trend':x=a.tr;y=b.tr;break;
       default:x=a.consNl;y=b.consNl; } return (x-y)*dir; });
     const onlineN=list.filter(m=>m.status==='online').length;
     const cols=[['status',t('thStatus'),''],['name',t('thMachine'),''],['gas',t('thGas'),'']]
       .concat(withDept?[['dept',t('thDept'),'']]:[])
-      .concat([['flow',t('thFlow'),'r'],['cons',t('thCons'),'r'],['cost',t('thCost'),'r'],['trend',t('thTrend'),'r']]);
+      .concat([['today',t('thToday'),'r'],['cons',t('thCons'),'r'],['cost',t('thCost'),'r'],['trend',t('thTrend'),'r']]);
     const ths=cols.map(c=>{ const arrow=S.sortKey===c[0]?(S.sortDir==='asc'?' ↑':' ↓'):'';
       return `<th class="sort ${c[2]}" data-action="sort" data-key="${c[0]}">${esc(c[1])}${arrow}</th>`; }).join('')
       + `<th class="r">${esc(t('th14d'))}</th>`;
@@ -841,7 +1013,7 @@
         <td style="font-size:12.5px;font-weight:600;white-space:nowrap">${esc(m.name)}${noteIco}</td>
         <td style="font-size:11.5px;color:var(--dim)">${esc(gasShort(m.gas))}</td>
         ${withDept?`<td style="font-size:11.5px;color:var(--dim);white-space:nowrap">${esc(m.deptName)}</td>`:''}
-        <td class="r mono" style="font-weight:500">${esc(fmtNum(r.cur,1))}</td>
+        <td class="r mono" style="font-weight:500">${esc(S.unit==='m3'?fmtM3(r.todayNl):fmtNum(r.todayNl/1000*priceOf(m.gas),2)+' €')}</td>
         <td class="r mono" style="font-weight:600">${esc(fmtUnitVal(rangeUnit(m)))}</td>
         <td class="r mono" style="font-weight:500;color:var(--dim)">${esc(fmtEurNl(r.consNl,m.gas))}</td>
         <td class="r mono" style="font-weight:600;color:${trendColor(r.tr)};white-space:nowrap">${esc(trendTxt(r.tr))}</td>
@@ -871,7 +1043,7 @@
   function deptCardBig(d, dm){
     const nl=dm.reduce((a,m)=>a+rangeNl(m),0);
     const cost=dm.reduce((a,m)=>a+rangeNl(m)/1000*priceOf(m.gas),0);
-    const act=dm.filter(m=>machineCurrent(m)>0.3).length;
+    const act=dm.filter(m=>isActive(m)).length;
     const gases=[...new Set(dm.map(m=>gasShort(m.gas)))].join('/')||'—';
     const dAl=alarms().filter(a=>dm.some(m=>m.id===a.sensor)&&a.state!=='ack');
     const offN=dAl.filter(a=>a.type==='offline').length;
@@ -900,8 +1072,9 @@
     const nl=dm.reduce((a,m)=>a+rangeNl(m),0);
     const cost=dm.reduce((a,m)=>a+rangeNl(m)/1000*priceOf(m.gas),0);
     const tr=trendPct(dm);
-    const live=dm.reduce((a,m)=>a+machineCurrent(m),0);
-    const act=dm.filter(m=>machineCurrent(m)>0.3).length;
+    const todayNl=dm.reduce((a,m)=>a+dayNl(m),0);
+    const todayCost=dm.reduce((a,m)=>a+dayNl(m)/1000*priceOf(m.gas),0);
+    const act=dm.filter(m=>isActive(m)).length;
     const totalAll=flat.reduce((a,m)=>a+rangeNl(m),0);
     const share=totalAll>0?Math.round(nl/totalAll*100):0;
 
@@ -909,14 +1082,10 @@
       kpiCard(t('kCons',rangeShort()), esc(S.unit==='m3'?fmtM3(nl):fmtNum(Math.round(cost),0)+' €'),
         `<span style="color:${trendColor(tr)};font-weight:600">${esc(trendTxt(tr))}</span> ${esc(vsLabel())}`)
       + kpiCard(t('kCost'), esc(fmtNum(Math.round(cost),0)+' €'), esc(t('kCostSub',(nl/1000).toFixed(0), S.gas==='all'?t('allGases'):gasName(S.gas))))
-      + kpiCard(t('kLive'), esc(fmtNum(live,1))+' <span style="font-size:15px">Nl/min</span>', esc(t('kLiveSub',act,dm.length)), {color:'var(--brand)'})
+      + kpiCard(t('kToday'), esc(S.unit==='m3'?fmtM3(todayNl):fmtNum(todayCost,todayCost<10?2:0)+' €'), esc(t('kTodaySub',act,dm.length)), {color:'var(--brand)'})
       + kpiCard(t('deptShare'), esc(share+'%'), esc(t('deptShareSub',rangeShort())));
 
-    const labels=labelsFor();
-    const vals=new Array(labels.length).fill(0);
-    dm.forEach(m=>{ const b=bucketsFor(m); for(let i=0;i<labels.length;i++) vals[i]+=unitVal(b[i]||0,m.gas); });
-    CHART={series:[{name:d.name, color:deptColor(isNone?null:id), vals}], labels};
-    const perLbl = S.range==='24h' ? t('trendPerHour', S.unit==='m3'?'m³':'€') : t('trendPerDay', S.unit==='m3'?'m³':'€');
+    const zSpec={series:[{name:d.name, color:deptColor(isNone?null:id), ids:dm.map(m=>m.id)}]};
 
     const byM=[...dm].sort((a,b)=>rangeNl(b)-rangeNl(a));
     const maxM=Math.max(1e-9,...byM.map(m=>rangeNl(m)));
@@ -931,11 +1100,7 @@
     return `
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:16px;margin-bottom:18px">${kpis}</div>
       <div style="display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-bottom:18px">
-        <div class="card card-chart" style="min-width:0">
-          <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:12px"><span style="font-size:14px;font-weight:700">${esc(t('trendTitle'))}</span>
-            <span style="font-size:11.5px;color:var(--mute)">${esc(perLbl)} · ${esc(d.name)}</span></div>
-          <div id="chart-host" style="min-width:0">${lineChartSVG()}</div>
-        </div>
+        ${zCardHTML(t('trendTitle')+' · '+d.name, zSpec, '')}
         <div class="card" style="min-width:0">
           <div class="card-title" style="margin-bottom:12px">${esc(t('byMachine'))} <span style="font-size:11px;color:var(--mute);font-weight:400">· ${esc(rangeShort())}</span></div>
           <div style="display:flex;flex-direction:column;gap:8px">${bars||`<span style="font-size:12px;color:var(--mute)">${esc(t('noMachines'))}</span>`}</div>
@@ -953,7 +1118,8 @@
     const tc=crit?'#7f1d1d':'#92600a';
     let head='', detail='';
     const since=fmtDT(a.raised_at);
-    if(a.type==='leak'){ head=t('alLeakBanner'); detail=t('alLeakBanner2', fmtNum(a.value,1), gasName(m.gas), since, fmtNum((m.rules&&m.rules.leak&&m.rules.leak.min)||0,1)); }
+    if(a.type==='base'){ head=t('alBaseBanner'); detail=t('alBaseBanner2', (m.rules&&m.rules.baseload&&m.rules.baseload.hours)||24, fmtNum(a.value,a.value<10?1:0), fmtM3(a.value*24), since); }
+    else if(a.type==='leak'){ head=t('alLeakBanner'); detail=t('alLeakBanner2', fmtNum(a.value,1), gasName(m.gas), since, '—'); }
     else if(a.type==='offline'){ head=t('alOfflineBanner'); detail=t('alOfflineBanner2', since, ago(m.lastSeen)); }
     else if(a.type==='over'){ head=t('alOverBanner'); detail=t('alOverBanner2', Math.round(a.value*100), since); }
     else { head=t('alDownBanner'); detail=t('alDownBanner2', fmtM3(a.value), since); }
@@ -974,37 +1140,31 @@
       <button class="btn-link" data-action="nav" data-hash="#/overview" style="margin-left:8px">${esc(t('backOverview'))}</button></div>`;
     const admin=isAdmin();
     const mAlarms=alarms().filter(a=>a.sensor===id);
-    const banners=mAlarms.map(a=>machineBannerHTML(a,m)).join('');
+    const pf=m.profile||{};
+    const permBanner=isPerm(m)?`<div style="display:flex;gap:12px;align-items:center;border:1px solid var(--warn-border);background:var(--warn-bg2);border-radius:10px;padding:12px 16px;margin-bottom:16px;flex-wrap:wrap">
+      <span style="font-size:16px">⚙</span>
+      <div style="flex:1;min-width:220px"><span style="font-size:13px;font-weight:700;color:#92600a">${esc(t('permBanner'))}</span>
+        <span style="font-size:12.5px;color:var(--dim)"> ${esc(t('permBanner2', pf.zeroPct==null?0:pf.zeroPct, fmtNum(pf.baseNlH,pf.baseNlH<10?1:0), fmtM3((pf.baseNlH||0)*24)))}</span></div></div>`:'';
+    const banners=permBanner+mAlarms.map(a=>machineBannerHTML(a,m)).join('');
     const st=statusOf(m);
 
     // KPI-Zeile
-    const todayNl=m.hourly.reduce((a,b)=>a+b,0);
+    const todayNl=dayNl(m);
     const d7=m.daily.slice(23).reduce((a,b)=>a+b,0);
+    const d30=m.daily.reduce((a,b)=>a+b,0);
     const d7tr=(()=>{ const prev=m.daily.slice(16,23).reduce((a,b)=>a+b,0); return prev>0?(d7-prev)/prev*100:0; })();
-    const leakAl=mAlarms.find(a=>a.type==='leak');
-    const liveColor=leakAl?'var(--warn)':(machineCurrent(m)>0.3?'var(--brand)':'var(--text)');
-    const liveSub=leakAl?`<span style="color:var(--warn);font-weight:600">${esc(t('machineIdle'))}</span>`
-      :`${esc(st.label)} · ${esc(t('lastMsg',ago(m.lastSeen)))}`;
+    const baseAl=mAlarms.find(a=>a.type==='base');
+    const eur2=nl=>{ const v=nl/1000*priceOf(m.gas); return fmtNum(v, v<10?2:0)+' €'; };
     const kpis =
-      kpiCard(t('kLive'), esc(fmtNum(machineCurrent(m),1))+' <span style="font-size:15px">Nl/min</span>', liveSub,
-        {color:liveColor, border:leakAl?'var(--warn-border2)':null})
-      + kpiCard(t('kToday'), esc(fmtM3(todayNl)), esc(fmtEurNl(todayNl,m.gas))+' · '+esc(gasName(m.gas)))
+      kpiCard(t('kToday'), esc(fmtM3(todayNl)), esc(eur2(todayNl))+' · '+esc(gasName(m.gas)), {color:'var(--brand)'})
       + kpiCard(t('kLast7'), esc(fmtM3(d7)),
-        esc(fmtEurNl(d7,m.gas))+` · <span style="color:${trendColor(d7tr)};font-weight:600">${esc(trendTxt(d7tr))}</span> ${esc(t('vs7'))}`)
+        esc(eur2(d7))+` · <span style="color:${trendColor(d7tr)};font-weight:600">${esc(trendTxt(d7tr))}</span> ${esc(t('vs7'))}`)
+      + kpiCard(t('kLast30'), esc(fmtM3(d30)), esc(eur2(d30))+(m.firstData?' · '+esc(t('sinceFirst', new Date(m.firstData*1000).toLocaleDateString(numLocale(),{day:'2-digit',month:'2-digit'}))):''))
       + kpiCard(t('kTotalCtr'), esc(fmtM3(m.total)), esc(t('sinceReset'))+' · '+esc(t('lastMsg',ago(m.lastSeen))));
 
-    // Chart: 24h = Ø Nl/min je Stunde (Balken); 7d/30d = m³/Tag (Balken)
-    const barColor=leakAl?'var(--warn)':'var(--brand)';
-    let chartTitle, chartSub, chartHtml;
-    if(S.range==='24h'){
-      const vals=(m.hourly24||m.hourly).map(nl=>nl/60);      // Nl/h -> Ø Nl/min
-      chartTitle=t('flowChart24'); chartSub=t('flowChartSub24');
-      chartHtml=barsHTML(vals, labelsFor(), barColor, 170, v=>fmtNum(v,2)+' Nl/min');
-    }else{
-      const vals=bucketsFor(m).map(nl=>unitVal(nl,m.gas));
-      chartTitle=t('consChart',rangeLong()); chartSub=t('consChartSub', S.unit==='m3'?'m³':'€');
-      chartHtml=barsHTML(vals, labelsFor(), barColor, 170, v=>fmtUnitVal(v));
-    }
+    // Verbrauchs-Graph (Volumen je Stunde/Tag, zoom- und verschiebbar)
+    const barColor=(baseAl||isPerm(m))?'var(--warn)':'var(--brand)';
+    const zSpec={series:[{name:m.name, color:barColor, ids:[m.id]}]};
 
     // Alarm-Historie dieser Anlage
     const AM=ALERT_META();
@@ -1036,21 +1196,24 @@
         ${meta.fw?infoRow(t('infoFw'), esc(meta.fw)):''}
         ${meta.sp!=null?infoRow(t('infoSp'), `<span class="mono" style="font-size:11.5px">${esc(fmtNum(meta.sp,3))} Nl/Puls</span>`):''}
         ${infoRow(t('thStatus'), `<span style="color:${st.color};font-weight:600">${esc(st.label)}</span>`)}
+        ${infoRow(t('infoFlow'), `<span class="mono" style="font-size:11.5px">${esc(fmtNum(machineCurrent(m),1))} Nl/min</span>`)}
       </div></div>`;
 
     const rules=m.rules||{};
-    const leak=rules.leak||{min:0,active:0};
+    const bl=rules.baseload||{min_nl_h:0,hours:0};
+    const ov=rules.over||{warn_pct:50,crit_pct:100};
     const dt=rules.downtime||{};
     const thrCard=`<div class="card">
       <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px">
         <span class="card-title">${esc(t('thresholds'))}</span>
         ${admin?`<button class="btn-link" data-action="admin-edit-sensor" data-id="${esc(m.id)}">${esc(t('editLink'))}</button>`:''}</div>
       <div style="display:flex;flex-direction:column;gap:9px;font-size:12px">
-        <div style="display:flex;justify-content:space-between"><span style="color:var(--mute)">${esc(t('thrIdle'))}</span><span class="mono" style="font-weight:600;color:var(--warn)">${esc(fmtNum(leak.min,1))}–${esc(fmtNum(leak.active,1))} Nl/min</span></div>
-        <div style="display:flex;justify-content:space-between"><span style="color:var(--mute)">${esc(t('thrDt'))}</span><span class="mono" style="font-weight:600">${dt.enabled?esc(fmtNum(dt.max_nl,0))+' Nl':esc(t('thrDtOff'))}</span></div>
+        ${isPerm(m)?`<div style="color:var(--warn);font-weight:600">${esc(t('thrPerm', fmtNum(pf.baseNlH,pf.baseNlH<10?1:0)))}</div>`:''}
+        <div style="display:flex;justify-content:space-between;gap:10px;${isPerm(m)?'opacity:.45':''}"><span style="color:var(--mute)">${esc(t('thrBase'))}</span><span class="mono" style="font-weight:600;text-align:right">${esc(t('thrBaseVal',fmtNum(bl.min_nl_h,0),bl.hours))}</span></div>
+        <div style="display:flex;justify-content:space-between;gap:10px"><span style="color:var(--mute)">${esc(t('thrDt'))}</span><span class="mono" style="font-weight:600;text-align:right">${dt.enabled?esc(t('thrDtVal',fmtNum(dt.max_nl,0),fmtNum(dt.max_nl*5,0))):esc(t('thrDtOff'))}</span></div>
         <div style="display:flex;justify-content:space-between"><span style="color:var(--mute)">${esc(t('thrOffline'))}</span><span class="mono" style="font-weight:600">${DATA.offlineAlarmMinutes?esc(fmtNum(DATA.offlineAlarmMinutes,0))+' min':'—'}</span></div>
-        <div style="display:flex;justify-content:space-between"><span style="color:var(--mute)">${esc(t('thrOver'))}</span><span class="mono" style="font-weight:600">${esc(t('thrOverVal'))}</span></div>
-        <div style="border-top:1px solid var(--divider);padding-top:9px;color:var(--mute);font-size:11px">${esc((rules.leakCustom||rules.downtimeCustom)?t('thrCustom'):t('thrDefault'))}</div>
+        <div style="display:flex;justify-content:space-between;gap:10px"><span style="color:var(--mute)">${esc(t('thrOver'))}</span><span class="mono" style="font-weight:600;text-align:right">${esc(rules.overReady?t('thrOverVal2',fmtNum(ov.warn_pct,0),fmtNum(ov.crit_pct,0)):t('thrOverWait'))}</span></div>
+        <div style="border-top:1px solid var(--divider);padding-top:9px;color:var(--mute);font-size:11px">${esc((rules.baseloadCustom||rules.downtimeCustom)?t('thrCustom'):t('thrDefault'))}</div>
       </div></div>`;
 
     const noteCard=`<div class="card">
@@ -1066,12 +1229,7 @@
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:16px;margin-bottom:18px">${kpis}</div>
       <div style="display:grid;grid-template-columns:2fr 1fr;gap:16px">
         <div style="display:flex;flex-direction:column;gap:16px;min-width:0">
-          <div class="card card-chart">
-            <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:14px;flex-wrap:wrap">
-              <span style="font-size:14px;font-weight:700">${esc(chartTitle)}</span>
-              <span style="font-size:11.5px;color:var(--mute)">${esc(chartSub)}</span></div>
-            ${chartHtml}
-          </div>
+          ${zCardHTML(t('thCons'), zSpec, '')}
           <div class="card" style="padding:16px 20px">
             <div style="font-size:14px;font-weight:700;margin-bottom:10px">${esc(t('machAlarmHist'))}</div>
             <div style="display:flex;flex-direction:column">${histRows||`<span style="font-size:12px;color:var(--mute)">${esc(t('noMachAlarms'))}</span>`}</div>
@@ -1135,12 +1293,13 @@
     const res30=h30.filter(a=>a.state==='resolved'&&a.resolved_at);
     const auto30=res30.filter(a=>a.auto_cleared).length;
     const mttrS=res30.length?res30.reduce((s,a)=>s+Math.max(0,a.resolved_at-a.raised_at),0)/res30.length:null;
-    const leak30=h30.filter(a=>a.type==='leak');
+    const leak30=h30.filter(a=>a.type==='leak'||a.type==='base');
     let wasteEur=0;
     leak30.forEach(a=>{
       const end=a.state==='resolved'?(a.resolved_at||nowS):nowS;
       const mins=Math.max(0,end-a.raised_at)/60;
-      wasteEur += (a.value||0)*mins/1000*priceOf(a.gas);   // Nl/min × min -> Nl -> m³ × €/m³
+      // Alt-Regel "leak": Nl/min × min; "base": Nl/h × h -> Nl -> m³ × €/m³
+      wasteEur += (a.value||0)*(a.type==='base'?mins/60:mins)/1000*priceOf(a.gas);
     });
     const stats=`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:16px;margin-top:18px">
       ${kpiCard(t('st30'), esc(String(h30.length)), esc(t('st30Sub',crit30,h30.length-crit30)))}
@@ -1278,7 +1437,7 @@
       const gm=flat.filter(m=>m.gas===g.id);
       const col=TV_COLORS[gi%TV_COLORS.length];
       const flow=gm.reduce((a,m)=>a+machineCurrent(m),0);
-      const act=gm.filter(m=>machineCurrent(m)>0.3).length;
+      const act=gm.filter(m=>isActive(m)).length;
       const today=gm.reduce((a,m)=>a+m.hourly.reduce((x,y)=>x+y,0),0);
       const w7=gm.reduce((a,m)=>a+m.daily.slice(23).reduce((x,y)=>x+y,0),0);
       const bars=new Array(24).fill(0);
@@ -1296,9 +1455,9 @@
           <span style="font-size:19px;font-weight:700;letter-spacing:.08em;color:#9db0cc">${esc(g.name.toUpperCase())}</span>
           <span style="font-size:15px;font-weight:600;color:${col};background:${col}22;padding:4px 14px;border-radius:8px">${esc(t('tvActive',act))}</span></div>
         <div style="display:flex;align-items:baseline;gap:14px;margin:18px 0 4px">
-          <span style="font-size:96px;font-weight:800;line-height:1;color:${col}">${esc(fmtNum(flow,1))}</span>
-          <span style="font-size:26px;color:#9db0cc">Nl/min</span></div>
-        <div style="font-size:17px;color:#9db0cc;margin-bottom:22px">${esc(t('tvToday'))} <span style="color:#e9f0fb;font-weight:700">${esc(fmtM3(today))}</span> · ${esc(t('tv7d'))} <span style="color:#e9f0fb;font-weight:700">${esc(fmtM3(w7))}</span></div>
+          <span style="font-size:96px;font-weight:800;line-height:1;color:${col}">${esc(fmtNum(today/1000, today<100000?1:0))}</span>
+          <span style="font-size:26px;color:#9db0cc">${esc(t('tvTodayUnit'))}</span></div>
+        <div style="font-size:17px;color:#9db0cc;margin-bottom:22px">${esc(t('tv7d'))} <span style="color:#e9f0fb;font-weight:700">${esc(fmtM3(w7))}</span> · ${esc(t('tvNow'))} <span style="color:#e9f0fb;font-weight:700">${esc(fmtNum(flow,1))} Nl/min</span></div>
         <div style="margin-top:auto"><div style="font-size:13px;color:#677792;margin-bottom:10px">${esc(t('tvFlow'))}</div>
           <div style="display:flex;align-items:flex-end;gap:6px;height:150px">${barDivs}</div>
           <div style="display:flex;justify-content:space-between;font-size:12px;color:#677792;margin-top:8px"><span>${esc(hLbl(0))}</span><span>${esc(hLbl(8))}</span><span>${esc(hLbl(16))}</span><span>${esc(S.lang==='de'?'jetzt':'now')}</span></div></div>
@@ -1325,12 +1484,12 @@
         <span style="width:76px;text-align:right;font-size:13px;font-weight:700;flex:none">${esc(fmtNum(nl/1000,0))} m³</span></div>`).join('');
 
     const ticker=flat.length?(()=>{
-      const items=[...flat].sort((a,b)=>machineCurrent(b)-machineCurrent(a)).map(m=>{
+      const items=[...flat].sort((a,b)=>dayNl(b)-dayNl(a)).map(m=>{
         const an=m.anomaly;
         if(an&&an.type==='offline') return `<span style="font-size:15px;color:#ff5d72">● ${esc(m.name)} ${esc(t('tvOffline'))} ${esc(ago(m.lastSeen))}</span>`;
-        if(an&&an.type==='leak') return `<span style="font-size:15px;color:#ffb547">● ${esc(m.name)} <b>${esc(fmtNum(machineCurrent(m),1))}</b> ${esc(t('tvLeak'))}</span>`;
-        const dot=m.status!=='online'?'#677792':(machineCurrent(m)>0.3?'#34e2a6':'#677792');
-        return `<span style="font-size:15px;color:#9db0cc"><span style="color:${dot}">●</span> ${esc(m.name)} <b style="color:#e9f0fb">${esc(fmtNum(machineCurrent(m),1))}</b> Nl/min</span>`;
+        if(an&&an.type==='base') return `<span style="font-size:15px;color:#ffb547">● ${esc(m.name)} <b>${esc(fmtM3(dayNl(m)))}</b> ${esc(t('tvLeak'))}</span>`;
+        const dot=m.status!=='online'?'#677792':(isActive(m)?'#34e2a6':'#677792');
+        return `<span style="font-size:15px;color:#9db0cc"><span style="color:${dot}">●</span> ${esc(m.name)} <b style="color:#e9f0fb">${esc(fmtM3(dayNl(m)))}</b> ${esc(t('tvToday'))}</span>`;
       }).join('<span style="width:56px;flex:none"></span>');
       return `<div style="display:inline-flex;gap:56px;animation:tick 40s linear infinite;padding-left:40px">${items}<span style="width:56px;flex:none"></span>${items}</div>`;
     })():'';
@@ -1393,10 +1552,10 @@
         offline_alarm_minutes:cfg.offline_alarm_minutes,
         backup:deepCopy(cfg.backup||{enabled:true,keep_days:30}),
         gases:deepCopy(cfg.gases||{}),
-        defaults:deepCopy(cfg.defaults||{leak:{min:0.2,active:1.0},downtime:{enabled:false,max_nl:0,windows:[]}}),
+        defaults:deepCopy(cfg.defaults||{downtime:{enabled:false,max_nl:0,windows:[]}}),
         mqtt:deepCopy(cfg.mqtt||{}), adminpw:'', secrets:secretsEdit(cfg) };
       if(!ADM.cfgEdit.defaults.downtime) ADM.cfgEdit.defaults.downtime={enabled:false,max_nl:0,windows:[]};
-      if(!ADM.cfgEdit.defaults.leak) ADM.cfgEdit.defaults.leak={min:0.2,active:1.0};
+      if(!ADM.cfgEdit.defaults.baseload) ADM.cfgEdit.defaults.baseload=deepCopy((reg.defaults&&reg.defaults.baseload)||{min_nl_h:10,hours:24});
       if(ADM.sel){ const s=reg.sensors.find(x=>x.id===ADM.sel); ADM.edit=s?makeEdit(s):null; if(!s) ADM.sel=null; }
     }catch(e){ ADM.loaded=false; if(S.view.name==='admin') setAdmMsg(t('adLoadFail')+e.message, true); }
     render();
@@ -1405,10 +1564,10 @@
     try{ ADM.reg=await api('api/sensors'); }catch(e){}
   }
   function makeEdit(s){
-    const dfl=(ADM.reg&&ADM.reg.defaults)||{leak:{min:0.2,active:1.0},downtime:{enabled:false,max_nl:0,windows:[]}};
+    const dfl=(ADM.reg&&ADM.reg.defaults)||{baseload:{min_nl_h:10,hours:24},downtime:{enabled:false,max_nl:0,windows:[]}};
     return {
       id:s.id, name:s.name||s.id, gas:s.gas||'', dept:s.dept||'', note:s.note||'',
-      leakOn:!!s.leak, leak:deepCopy(s.leak||dfl.leak),
+      baseOn:!!s.baseload, baseload:deepCopy(s.baseload||dfl.baseload),
       dtOn:!!s.downtime, downtime:deepCopy(s.downtime||dfl.downtime)
     };
   }
@@ -1484,7 +1643,7 @@
       return String(a.name).localeCompare(String(b.name));
     });
     const trs=list.map(s=>{
-      const leak=s.leak||dfl.leak;
+      const bl=s.baseload||dfl.baseload;
       const sel=ADM.sel===s.id;
       const stC=s.online?'var(--good)':'var(--danger)';
       return `<tr class="click" data-action="adm-sel-sensor" data-id="${esc(s.id)}" ${sel?'style="background:var(--brand-tint)"':''}>
@@ -1492,8 +1651,8 @@
         <td style="font-size:11.5px;color:var(--dim);white-space:nowrap">${esc(dname(s.dept))}</td>
         <td style="font-size:11.5px;${s.gas?'color:var(--dim)':'color:var(--warn);font-weight:600'}">${esc(s.gas?gasShort(s.gas):t('notAssigned'))}</td>
         <td class="mono" style="font-size:10.5px;color:var(--dim);white-space:nowrap">iwb/gas/${esc(s.id)}</td>
-        <td class="r mono" style="font-weight:600;font-size:11.5px">${esc(fmtNum(leak.min,1))}${s.leak?'*':''}</td>
-        <td class="r mono" style="font-weight:600;font-size:11.5px">${esc(fmtNum(leak.active,1))}${s.leak?'*':''}</td>
+        <td class="r mono" style="font-weight:600;font-size:11.5px">${esc(fmtNum(bl.min_nl_h,0))} Nl/h${s.baseload?'*':''}</td>
+        <td class="r mono" style="font-weight:600;font-size:11.5px">${esc(bl.hours)} h${s.baseload?'*':''}</td>
         <td><span style="display:inline-flex;align-items:center;gap:6px;font:600 10px var(--mono);color:${stC}"><span style="width:7px;height:7px;border-radius:50%;background:${stC}"></span>${esc((s.online?t('online'):t('offline')).toUpperCase())}</span></td>
         <td class="r"><span class="btn-link" style="font-size:11.5px">${esc(t('edit'))}</span></td></tr>`;
     }).join('');
@@ -1501,9 +1660,9 @@
       <div class="card card-table">
         <div style="overflow-x:auto"><table class="tbl" style="min-width:640px">
           <thead><tr><th>${esc(t('thMachine'))}</th><th>${esc(t('thDept'))}</th><th>${esc(t('thGas'))}</th><th>${esc(t('infoTopic'))}</th>
-          <th class="r">${esc(t('thLeakFrom'))}</th><th class="r">${esc(t('thLeakTo'))}</th><th>${esc(t('thStatus'))}</th><th></th></tr></thead>
+          <th class="r">${esc(t('thBaseMin'))}</th><th class="r">${esc(t('thBaseHours'))}</th><th>${esc(t('thStatus'))}</th><th></th></tr></thead>
           <tbody>${trs||`<tr><td colspan="8" style="padding:20px;color:var(--mute)">${esc(t('noSensorsYet'))}</td></tr>`}</tbody></table></div>
-        <div style="padding:9px 20px;border-top:1px solid var(--divider);font-size:11px;color:var(--mute)">* = ${esc(t('thrCustom'))} · Nl/min</div>
+        <div style="padding:9px 20px;border-top:1px solid var(--divider);font-size:11px;color:var(--mute)">* = ${esc(t('thrCustom'))}</div>
       </div>
       <div class="card" style="min-width:0">${admSensorFormHTML()}</div>
     </div>`;
@@ -1513,7 +1672,7 @@
     const e=ADM.edit;
     if(!e) return `<div style="display:flex;align-items:center;justify-content:center;min-height:180px;color:var(--mute);font-size:13px;text-align:center;padding:30px">${esc(t('pickSensor'))}</div>`;
     const reg=ADM.reg;
-    const dfl=reg.defaults||{leak:{min:0.2,active:1.0}};
+    const dfl=reg.defaults||{baseload:{min_nl_h:10,hours:24}};
     const gasOpts=[`<option value="">${esc(t('noGas'))}</option>`]
       .concat(Object.entries(reg.gases||{}).map(([id,g])=>`<option value="${esc(id)}" ${e.gas===id?'selected':''}>${esc(g.name||id)}</option>`)).join('');
     const deptOpts=[`<option value="">${esc(t('noDept'))}</option>`]
@@ -1549,14 +1708,14 @@
       </div>
       <div style="border:1px solid var(--border);border-radius:9px;padding:12px 13px">
         <label style="display:flex;gap:8px;align-items:center;font-size:12.5px;font-weight:600;cursor:pointer;margin-bottom:9px">
-          <input type="checkbox" id="f-leak-on" data-action="adm-redraw" ${e.leakOn?'checked':''} class="chk">
-          ${esc(t('leakCustom',dfl.leak.min,dfl.leak.active))}</label>
-        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;${e.leakOn?'':'opacity:.45;pointer-events:none'}">
-          <span style="font-size:11.5px;color:var(--mute)">${esc(t('leakFrom'))}</span>
-          <input id="f-leak-min" type="number" step="0.1" min="0" value="${esc(e.leak.min)}" class="inp mono" style="width:76px;text-align:right">
-          <span style="font-size:11.5px;color:var(--mute)">${esc(t('leakTo'))}</span>
-          <input id="f-leak-active" type="number" step="0.1" min="0" value="${esc(e.leak.active)}" class="inp mono" style="width:76px;text-align:right">
-          <span style="font-size:11.5px;color:var(--mute)">${esc(t('leakUnit'))}</span></div>
+          <input type="checkbox" id="f-base-on" data-action="adm-redraw" ${e.baseOn?'checked':''} class="chk">
+          ${esc(t('baseCustom',dfl.baseload.min_nl_h,dfl.baseload.hours))}</label>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;${e.baseOn?'':'opacity:.45;pointer-events:none'}">
+          <span style="font-size:11.5px;color:var(--mute)">${esc(t('baseFrom'))}</span>
+          <input id="f-base-min" type="number" step="1" min="0.1" value="${esc(e.baseload.min_nl_h)}" class="inp mono" style="width:76px;text-align:right">
+          <span style="font-size:11.5px;color:var(--mute)">${esc(t('baseUnit'))}</span>
+          <input id="f-base-hours" type="number" step="1" min="2" max="168" value="${esc(e.baseload.hours)}" class="inp mono" style="width:76px;text-align:right">
+          <span style="font-size:11.5px;color:var(--mute)">${esc(t('baseHours'))}</span></div>
       </div>
       <div style="border:1px solid var(--border);border-radius:9px;padding:12px 13px">
         <label style="display:flex;gap:8px;align-items:center;font-size:12.5px;font-weight:600;cursor:pointer;margin-bottom:9px">
@@ -1578,9 +1737,9 @@
     if(g('f-note')) e.note=g('f-note').value;
     if(g('f-gas')) e.gas=g('f-gas').value;
     if(g('f-dept')) e.dept=g('f-dept').value;
-    if(g('f-leak-on')) e.leakOn=g('f-leak-on').checked;
-    if(g('f-leak-min')) e.leak.min=parseFloat(g('f-leak-min').value);
-    if(g('f-leak-active')) e.leak.active=parseFloat(g('f-leak-active').value);
+    if(g('f-base-on')) e.baseOn=g('f-base-on').checked;
+    if(g('f-base-min')) e.baseload.min_nl_h=parseFloat(g('f-base-min').value);
+    if(g('f-base-hours')) e.baseload.hours=parseInt(g('f-base-hours').value,10);
     if(g('f-dt-on')) e.dtOn=g('f-dt-on').checked;
     dtCollect('f');
   }
@@ -1589,7 +1748,7 @@
     const e=ADM.edit;
     const body={ name:(e.name||'').trim()||e.id, gas:e.gas||null, dept:e.dept||null,
       note:(e.note||'').trim(),
-      leak: e.leakOn?{min:e.leak.min,active:e.leak.active}:null,
+      baseload: e.baseOn?{min_nl_h:e.baseload.min_nl_h,hours:e.baseload.hours}:null,
       downtime: e.dtOn?e.downtime:null };
     try{
       await api('api/sensors/'+encodeURIComponent(e.id), {method:'POST', body:JSON.stringify(body)});
@@ -1639,11 +1798,12 @@
       <div class="card">
         <div class="card-title" style="margin-bottom:12px">${esc(t('defaults'))}</div>
         <div style="display:flex;gap:12px;align-items:center;margin-bottom:13px;flex-wrap:wrap">
-          <span style="font-size:11.5px;color:var(--mute)">${esc(t('leakFrom'))}</span>
-          <input id="c-leak-min" type="number" step="0.1" min="0" value="${esc(e.defaults.leak.min)}" class="inp mono" style="width:80px;text-align:right">
-          <span style="font-size:11.5px;color:var(--mute)">${esc(t('leakTo'))}</span>
-          <input id="c-leak-active" type="number" step="0.1" min="0" value="${esc(e.defaults.leak.active)}" class="inp mono" style="width:80px;text-align:right">
-          <span style="font-size:11.5px;color:var(--mute)">Nl/min</span></div>
+          <span style="font-size:12px;font-weight:600">${esc(t('baseDefault'))}</span>
+          <span style="font-size:11.5px;color:var(--mute)">${esc(t('baseFrom'))}</span>
+          <input id="c-base-min" type="number" step="1" min="0.1" value="${esc(e.defaults.baseload.min_nl_h)}" class="inp mono" style="width:80px;text-align:right">
+          <span style="font-size:11.5px;color:var(--mute)">${esc(t('baseUnit'))}</span>
+          <input id="c-base-hours" type="number" step="1" min="2" max="168" value="${esc(e.defaults.baseload.hours)}" class="inp mono" style="width:80px;text-align:right">
+          <span style="font-size:11.5px;color:var(--mute)">${esc(t('baseHours'))}</span></div>
         <span class="lbl">${esc(t('defaultDt'))}</span>
         ${dtEditorHTML('c', e.defaults.downtime, false)}
       </div>
@@ -1659,8 +1819,8 @@
     if(g('c-stale')) e.stale_seconds=parseInt(g('c-stale').value,10)||120;
     if(g('c-offmin')) e.offline_alarm_minutes=Math.max(0,parseInt(g('c-offmin').value,10)||0);
     Object.keys(e.gases).forEach(gid=>{ const el=g('c-price-'+gid); if(el) e.gases[gid].price_per_m3=parseFloat(el.value)||0; });
-    if(g('c-leak-min')) e.defaults.leak.min=parseFloat(g('c-leak-min').value);
-    if(g('c-leak-active')) e.defaults.leak.active=parseFloat(g('c-leak-active').value);
+    if(g('c-base-min')) e.defaults.baseload.min_nl_h=parseFloat(g('c-base-min').value);
+    if(g('c-base-hours')) e.defaults.baseload.hours=parseInt(g('c-base-hours').value,10);
     dtCollect('c');
   }
 
@@ -1833,7 +1993,7 @@
     const body={};
     if(part==='prices'){
       body.stale_seconds=e.stale_seconds; body.offline_alarm_minutes=e.offline_alarm_minutes;
-      body.gases=e.gases; body.defaults={leak:e.defaults.leak, downtime:e.defaults.downtime};
+      body.gases=e.gases; body.defaults={baseload:e.defaults.baseload, downtime:e.defaults.downtime};
     }else if(part==='broker'){
       body.mqtt={ embedded:e.mqtt.embedded, bind:e.mqtt.bind, port:e.mqtt.port,
                   broker:e.mqtt.broker, username:e.mqtt.username, password:e.mqtt.password||'' };
@@ -2185,7 +2345,7 @@
       const st=m?statusOf(m):null;
       hd={title:esc(m?m.name:v.id)+(st?' '+pillStatus(st):''),
           sub:m?`<button class="btn-link" data-action="nav" data-hash="#/machines" style="font-size:11.5px">${esc(t('navMachines'))}</button> / <button class="btn-link" data-action="nav" data-hash="#/dept/${encodeURIComponent(m.deptId||'-')}" style="font-size:11.5px">${esc(m.deptName)}</button> / ${esc(m.name)}`:'',
-          controls:rangeSeg()+expBtn('sensor:'+v.id)+clockHTML()};
+          controls:rangeSeg()+unitSeg()+expBtn('sensor:'+v.id)+clockHTML()};
       content=machineDetailHTML(v.id);
     }else if(v.name==='alarms'){
       const actN=alarms().filter(a=>a.state==='active').length;
@@ -2213,7 +2373,7 @@
         ${content}
       </main>
     </div>`;
-    bindChartHover();
+    zEnsure();
 
     if(noteKeep && S.view.name==='machine'){
       const el2=document.getElementById('mach-note');
@@ -2241,7 +2401,8 @@
     if(act==='nav'){ ev.stopPropagation();
       if(S.view.name==='admin' && isAdmin() && ADM.loaded) collectAdminForms();   // Tab-Wechsel: Eingaben behalten
       go(el.getAttribute('data-hash')||'#/overview'); return; }
-    else if(act==='range'){ S.range=el.getAttribute('data-val'); S.hover=-1; persistUI(); }
+    else if(act==='z'){ zAct(el.getAttribute('data-val')); return; }
+    else if(act==='range'){ S.range=el.getAttribute('data-val'); Z.custom=false; persistUI(); }
     else if(act==='unit'){ S.unit=el.getAttribute('data-val'); persistUI(); }
     else if(act==='lang'){ S.lang=el.getAttribute('data-val'); persistUI(); if(M) renderModal(); }
     else if(act==='gas'){ S.gas=el.getAttribute('data-val'); }

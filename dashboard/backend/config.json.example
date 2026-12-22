@@ -11,10 +11,11 @@
     "nitrogen": { "name": "Nitrogen", "price_per_m3": 40 }
   },
   "defaults": {
-    "leak": { "min": 0.2, "active": 1.0 },
+    "baseload": { "min_nl_h": 10.0, "hours": 24 },
+    "over": { "warn_pct": 50, "crit_pct": 100, "min_extra_nl_week": 1000 },
     "downtime": {
       "enabled": true,
-      "max_nl": 50.0,
+      "max_nl": 500.0,
       "windows": [
         { "days": [0, 1, 2, 3, 4], "start": "22:00", "end": "06:00" },
         { "days": [5, 6], "start": "00:00", "end": "24:00" }

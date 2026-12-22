@@ -14,7 +14,7 @@ Browser gemerkt).
 - **Anlagen** → Anlagen-Detail (Alarm-Banner mit Quittieren/Auflösen, Tages-/Stunden-
   Chart, Alarm-Historie der Anlage, Geräte-Info inkl. IP/MAC/FW/SP, Schwellen, Notiz)
 - **Alarme** – Filter Aktiv/Quittiert/Aufgelöst, Dauer, Aktionen, 30-Tage-Statistik
-  (Anzahl, mittlere Lösungszeit, geschätzter Leck-Verlust), Log-Export
+  (Anzahl, mittlere Lösungszeit, geschätzter Verlust durch Dauerverbrauch), Log-Export
 - **Berichte** – Monats-Aggregate aus den Stundendaten (m³ je Gas, Kosten,
   Vergleich zum Vormonat, CSV je Monat), Kosten je Abteilung, Inline-CSV-Export
 - **Administration** (nur mit Login) – Tabs Sensoren / Abteilungen /
@@ -44,7 +44,7 @@ Charts; alle Inhalte kommen live aus dem Backend (kein Platzhalter-Inhalt).
 - **Tab Sensoren**: neue Geräte erscheinen automatisch als „nicht zugeordnet“ und
   werden hier benannt und einem Gas + einer Abteilung zugewiesen; pro Sensor
   **Notizfeld** (persistent, 📝 in der Tabelle, auch auf der Anlagen-Seite editierbar),
-  Leck-Schwellen und Downtime-Fenster überschreibbar, Gesamtzähler-Reset. Die
+  Dauerverbrauchs-Schwelle und Downtime-Fenster überschreibbar, Gesamtzähler-Reset. Die
   Geräte-Box zeigt IP (Link aufs Geräte-Webinterface), SP-Wert, MAC, Firmware und
   bietet **Firmware-Update (OTA)**.
 - **Tab Abteilungen**: anlegen, umbenennen, löschen.
@@ -58,7 +58,7 @@ Charts; alle Inhalte kommen live aus dem Backend (kein Platzhalter-Inhalt).
   (gesamt / Abteilung / Anlage), Zeitraum von–bis, Auflösung Tag/Stunde.
   Semikolon-getrennt mit Dezimalkomma → öffnet direkt in deutschem Excel.
 - **Tab Preise & Schwellen**: Gas-Preise €/m³, Offline-Schwelle, **Offline-Alarm**,
-  Standard-Leck-/Downtime-Regeln. **Tab MQTT-Broker**: eingebettet/extern,
+  Standard-Dauerverbrauchs-/Downtime-Regeln. **Tab MQTT-Broker**: eingebettet/extern,
   Benutzer/Passwort (**Klartext-Anzeige** per 👁), **Firmware-Secrets** (Broker-Adresse
   für die Geräte, OTA-Passwort, API-Key → `firmware/secrets.yaml`).
   **Tab Login & System**: Dashboard-Login, tägliches **Backup**,
@@ -193,7 +193,8 @@ verlangen den Login-Token (`X-Auth`-Header; ESP-Web-Tools-Downloads alternativ
 | `GET /api/export.csv?scope=&res=&start=&end=` | CSV-Export (`scope`: `total`\|`dept:<id>`\|`sensor:<id>`, `res`: `day`\|`hour`, Datum `YYYY-MM-DD`) |
 | `GET /api/alarms/history` | Alarm-Historie (aktiv + quittiert + aufgelöst, `state` je Eintrag) |
 | `GET /api/sensors` | Registry inkl. Live-Status, Overrides, Defaults (Sensor-Manager) |
-| `POST /api/sensors/{id}` | Sensor ändern (`{name, note, gas, dept, leak, downtime}`; `null` = Standard) |
+| `POST /api/sensors/{id}` | Sensor ändern (`{name, note, gas, dept, baseload, downtime}`; `null` = Standard) |
+| `GET /api/series?res=hour\|day&start=&end=` | Verbrauch je Stunde/Tag aller Sensoren im Fenster (Unix-Sekunden) – Datenbasis der zoom-/verschiebbaren Graphen |
 | `POST /api/sensors/{id}/reset` · `/ota` | Zähler-Reset-Kommando · OTA-Update (IP aus meta) |
 | `GET /api/firmware` · `POST /api/firmware/build` · `POST /api/firmware/install-esphome` | Build-/Job-Status (inkl. `secrets_problems`, `esphome`, `python`) · Firmware bauen (400 mit Klartext, wenn `secrets.yaml` unvollständig; 500, wenn esphome fehlt) · esphome per pip installieren (Job) |
 | `GET /api/firmware/manifest.json` · `…/factory.bin` | ESP-Web-Tools-Manifest + Factory-Image (Token nötig — Image enthält Secrets) |
@@ -217,12 +218,23 @@ verlangen den Login-Token (`X-Auth`-Header; ESP-Web-Tools-Downloads alternativ
   **AKTIV → QUITTIERT → AUFGELÖST**: Quittieren heißt „gesehen, Ursache besteht
   weiter“ (Alarm bleibt gelistet und aktualisiert seinen Wert), Auflösen heißt
   „erledigt“ (wandert in die Historie; erst danach greifen die Re-Arm-Regeln:
-  Leck/Mehrverbrauch frühestens nach 6 h wieder, Downtime nach erneutem
+  Dauer-/Mehrverbrauch frühestens nach 6 h wieder, Downtime nach erneutem
   Mehrverbrauch, Offline erst wenn das Gerät zwischenzeitlich online war):
   - *Mehrverbrauch*: Mittel der letzten 7 vollen Tage vs. der 21 Tage davor
-    (> 15 % Warnung, > 30 % kritisch).
-  - *Leerlauf/Leck*: Anlage online, Durchfluss zwischen `leak.min` und `leak.active` Nl/min.
-  - *Downtime*: Verbrauch innerhalb definierter Stillstands-Fenster über `max_nl`.
+    (+50 % Warnung, +100 % kritisch, mindestens 1 m³ Mehrverbrauch pro Woche;
+    `defaults.over`). Erst ab 4 Wochen Daten, sonst zählen die Tage vor der
+    Installation als Verbrauch 0.
+  - *Dauerverbrauch* (ersetzt die alte Leck-Regel auf dem Momentan-Durchfluss):
+    jede der letzten `hours` vollen Stunden hatte mindestens `min_nl_h` Nl Verbrauch
+    (`defaults.baseload`, Standard 10 Nl/h über 24 h; kritisch ab dem Dreifachen der
+    Dauer). Löst sich automatisch auf, sobald die Anlage wieder eine Stunde auf null war.
+  - *Downtime*: Verbrauch innerhalb definierter Stillstands-Fenster über `max_nl`
+    (Warnung; kritisch ab dem Fünffachen).
+  - *Dauerfluss-Sensoren*: Hat ein Sensor in den letzten 14 Tagen in weniger als 5 %
+    der Stunden keinen Verbrauch (mind. 48 h Daten), geht er praktisch nie auf null –
+    vermutlich falsch konfiguriert oder ein echter Dauerverbraucher. Er wird im
+    Dashboard als „DAUERFLUSS“ markiert, der Dauerverbrauchs-Alarm ist ausgesetzt und
+    Downtime-Alarme werten nur den Verbrauch oberhalb seiner Grundlast (Median).
   - *Offline*: zugeordneter Sensor länger als die Schwelle (⚙, Standard 15 min) ohne
     Daten → Warnung (kritisch ab 2 h). **Löst sich automatisch auf**, sobald das Gerät
     wieder online ist (in der Historie als „auto aufgelöst“ sichtbar).
