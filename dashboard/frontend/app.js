@@ -169,6 +169,18 @@
     restartConfirm:'Backend jetzt neu starten? Das Dashboard ist für ca. 10 s nicht erreichbar.',
     restarting:'Backend startet neu …', backOnline:'Backend wieder erreichbar ✓', restartTimeout:'Backend meldet sich nicht zurück — Konsole am Dashboard-PC prüfen.',
     saveHint:'Preise/Schwellen greifen sofort · Broker-Änderungen nach Neustart',
+    // OPC-UA-Quellen (Anlagen mit eigenem Verbrauchszähler, z. B. MBraun-Gasreinigung)
+    tabOpcua:'OPC UA', opcTitle:'OPC-UA-Quellen', opcOn:'Verbrauchszähler per OPC UA abfragen (nur lesend)',
+    opcUrl:'Server-URL', opcInterval:'Abfrage alle … s',
+    chOpcOk:'verbunden', chOpcNo:'keine Verbindung', chOpcOff:'aus', chOpcLib:'asyncua fehlt',
+    opcErr:'Letzter Fehler ({1}): {0}',
+    opcColSrc:'Quelle', opcColNode:'Zähler (OPC-UA-Knoten)', opcColVal:'Monatszähler', opcColSeen:'Gelesen',
+    opcHint1:'Jede aktive Quelle erscheint beim ersten Messwert wie ein neues Gerät unter „Sensoren“ als „nicht zugeordnet“ — dort Name, Gas und Abteilung zuweisen.',
+    opcHint2:'Verbucht wird der Zuwachs des Monatszählers der Anlage (m³ → Nl). Änderungen greifen sofort, ohne Neustart.',
+    opcHint3:'Weitere Quellen oder andere Zähler: config.json → "opcua" → "sources". Die Server-URL wird nur hier eingetragen und liegt ausschließlich in der lokalen config.json.',
+    opcLibHint:'Das Python-Paket asyncua fehlt im Backend — pip install -r requirements.txt, danach Backend neu starten.',
+    opcRefresh:'Status aktualisieren', infoSource:'Quelle',
+    opcDevHint:'Wird vom Backend per OPC UA gelesen (nur lesend) — kein Geräte-Webinterface, kein Zähler-Reset, kein OTA.',
     // Flasher
     titleDevice:'Neues Gerät flashen · Firmware bauen · MAC auslesen',
     serialInsecure:'<b>USB-Flashen & MAC-Auslesen im Browser (Web Serial)</b> erlaubt der Browser nur in einem sicheren Kontext — <span class="mono">https://</span> oder <span class="mono">localhost</span>, nicht über <span class="mono">{0}</span>. Das Board hängt dabei immer am PC, auf dem der Browser läuft (nicht am Server). Drei Wege:<br>① <b>Chrome/Edge-Flag</b> (einmalig pro PC): <span class="mono">chrome://flags/#unsafely-treat-insecure-origin-as-secure</span> öffnen, <span class="mono">{0}</span> eintragen, auf „Enabled“ stellen, Browser neu starten — danach erscheinen hier die USB-Buttons.<br>② Dashboard per <b>HTTPS</b> ausliefern (config.json → <span class="mono">https</span>, siehe dashboard/README.md).<br>③ Ohne Browser: <b>factory.bin</b> unten herunterladen und per esptool flashen.',
@@ -355,6 +367,17 @@
     restartConfirm:'Restart the backend now? The dashboard will be unavailable for ~10 s.',
     restarting:'Backend restarting …', backOnline:'Backend back online ✓', restartTimeout:'Backend did not come back — check the console on the dashboard PC.',
     saveHint:'Prices/thresholds apply immediately · broker changes after restart',
+    tabOpcua:'OPC UA', opcTitle:'OPC UA sources', opcOn:'Poll consumption counters via OPC UA (read-only)',
+    opcUrl:'Server URL', opcInterval:'Poll every … s',
+    chOpcOk:'connected', chOpcNo:'no connection', chOpcOff:'off', chOpcLib:'asyncua missing',
+    opcErr:'Last error ({1}): {0}',
+    opcColSrc:'Source', opcColNode:'Counter (OPC UA node)', opcColVal:'Month counter', opcColSeen:'Read',
+    opcHint1:'Each active source shows up on its first reading like a new device under “Sensors” as “unassigned” — assign name, gas and department there.',
+    opcHint2:'The increase of the machine’s month counter is booked (m³ → Nl). Changes apply immediately, no restart.',
+    opcHint3:'More sources or other counters: config.json → "opcua" → "sources". The server URL is entered only here and is kept solely in the local config.json.',
+    opcLibHint:'The Python package asyncua is missing in the backend — pip install -r requirements.txt, then restart the backend.',
+    opcRefresh:'Refresh status', infoSource:'Source',
+    opcDevHint:'Read by the backend via OPC UA (read-only) — no device web UI, no counter reset, no OTA.',
     titleDevice:'Flash new device · build firmware · read MAC',
     serialInsecure:'<b>USB flashing & MAC reading in the browser (Web Serial)</b> are only allowed in a secure context — <span class="mono">https://</span> or <span class="mono">localhost</span>, not via <span class="mono">{0}</span>. The board is always attached to the PC running the browser (not to the server). Three options:<br>① <b>Chrome/Edge flag</b> (once per PC): open <span class="mono">chrome://flags/#unsafely-treat-insecure-origin-as-secure</span>, enter <span class="mono">{0}</span>, set to “Enabled”, restart the browser — the USB buttons then appear here.<br>② Serve the dashboard via <b>HTTPS</b> (config.json → <span class="mono">https</span>, see dashboard/README.md).<br>③ Without a browser: download <b>factory.bin</b> below and flash it with esptool.',
     serialUnsupported:'This browser has no <b>Web Serial</b> support — use <b>Chrome or Edge</b> for USB flashing & MAC reading, or download factory.bin below and flash it with esptool.',
@@ -533,7 +556,7 @@
     window.scrollTo(0,0);
   }
   window.addEventListener('hashchange', onRoute);
-  const ADM_TABS = ['sensors','depts','prices','broker','system'];
+  const ADM_TABS = ['sensors','depts','prices','broker','opcua','system'];
 
   // ------------------------------------------------------------------- charts
   // Zoom- und verschiebbarer Verbrauchs-Graph (Volumen je Stunde/Tag, gestapelt).
@@ -1190,7 +1213,9 @@
         ${infoRow(t('infoDept'), `<button class="btn-link" data-action="nav" data-hash="#/dept/${encodeURIComponent(m.deptId||'-')}" style="font-size:12px">${esc(m.deptName)}</button>`)}
         ${infoRow(t('infoGas'), esc(gasName(m.gas))+' ('+esc(fmtNum(priceOf(m.gas),2))+' €/m³)')}
         ${infoRow(t('infoSensor'), `<span class="mono" style="font-size:11.5px">${esc(m.id)}</span>`)}
-        ${infoRow(t('infoTopic'), `<span class="mono" style="font-size:11px">iwb/gas/${esc(m.id)}</span>`)}
+        ${meta.source==='opcua'
+          ? infoRow(t('infoSource'), `<span class="mono" style="font-size:11px" title="${esc(meta.node||'')}">OPC UA · ${esc(String(meta.node||'').replace(/^ns=\d+;s=/,''))}</span>`)
+          : infoRow(t('infoTopic'), `<span class="mono" style="font-size:11px">iwb/gas/${esc(m.id)}</span>`)}
         ${meta.ip?infoRow(t('infoDevice'), `<a href="http://${esc(meta.ip)}/" target="_blank" rel="noopener" class="mono" style="font-size:11.5px" title="${esc(t('deviceTip'))}">${esc(meta.ip)} ↗</a>`):''}
         ${meta.mac?infoRow('MAC', `<span class="mono" style="font-size:11px">${esc(meta.mac)}</span>`):''}
         ${meta.fw?infoRow(t('infoFw'), esc(meta.fw)):''}
@@ -1553,7 +1578,7 @@
         backup:deepCopy(cfg.backup||{enabled:true,keep_days:30}),
         gases:deepCopy(cfg.gases||{}),
         defaults:deepCopy(cfg.defaults||{downtime:{enabled:false,max_nl:0,windows:[]}}),
-        mqtt:deepCopy(cfg.mqtt||{}), adminpw:'', secrets:secretsEdit(cfg) };
+        mqtt:deepCopy(cfg.mqtt||{}), adminpw:'', secrets:secretsEdit(cfg), opcua:opcuaEdit(cfg) };
       if(!ADM.cfgEdit.defaults.downtime) ADM.cfgEdit.defaults.downtime={enabled:false,max_nl:0,windows:[]};
       if(!ADM.cfgEdit.defaults.baseload) ADM.cfgEdit.defaults.baseload=deepCopy((reg.defaults&&reg.defaults.baseload)||{min_nl_h:10,hours:24});
       if(ADM.sel){ const s=reg.sensors.find(x=>x.id===ADM.sel); ADM.edit=s?makeEdit(s):null; if(!s) ADM.sel=null; }
@@ -1622,7 +1647,7 @@
     }
     if(!ADM.loaded) return `<div class="card" style="color:var(--mute);font-size:12.5px">${esc(t('waiting'))}</div>`;
     const tab=S.view.tab||'sensors';
-    const tabLbl={sensors:t('tabSensors'),depts:t('tabDepts'),prices:t('tabPrices'),broker:t('tabBroker'),system:t('tabSystem')};
+    const tabLbl={sensors:t('tabSensors'),depts:t('tabDepts'),prices:t('tabPrices'),broker:t('tabBroker'),opcua:t('tabOpcua'),system:t('tabSystem')};
     const tabs=`<div class="seg" style="margin-bottom:16px">${ADM_TABS.map(k=>
       `<button class="${tab===k?'on':''}" data-action="nav" data-hash="#/admin/${k}" style="font-family:var(--sans);font-size:12.5px;padding:6px 14px">${esc(tabLbl[k])}</button>`).join('')}</div>`;
     const msg=ADM.msg?`<span style="font-size:12px;font-weight:600;color:${ADM.msgErr?'var(--danger)':'var(--good)'};margin-left:10px">${esc(ADM.msg)}</span>`:'';
@@ -1630,6 +1655,7 @@
       : tab==='depts'?admDeptsHTML()
       : tab==='prices'?admPricesHTML()
       : tab==='broker'?admBrokerHTML()
+      : tab==='opcua'?admOpcuaHTML()
       : admSystemHTML();
     return `<div style="display:flex;align-items:center">${tabs}${msg}</div>${body}`;
   }
@@ -1692,13 +1718,19 @@
           <button data-action="ota-start" class="btn">${esc(t('otaBtn'))}</button>
           <span id="ota-status" style="font-size:11px;color:var(--mute)">${esc(t('otaIdle'))}</span></span>`:''}
       </div>`:'';
+    const srcBox=meta.source==='opcua'?`
+      <div style="border:1px solid var(--border);border-radius:9px;padding:10px 13px;display:flex;flex-wrap:wrap;gap:5px 16px;align-items:baseline;font-size:12px;color:var(--dim)">
+        <span style="font-size:12.5px;font-weight:700;color:var(--text)">${esc(t('infoSource'))}</span>
+        <span class="mono" style="word-break:break-all">OPC UA · ${esc(String(meta.node||'').replace(/^ns=\d+;s=/,''))}</span>
+        <span style="flex-basis:100%;font-size:11px;color:var(--mute)">${esc(t('opcDevHint'))}</span>
+      </div>`:'';
     return `<div style="display:flex;flex-direction:column;gap:14px">
       <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap">
         <span style="font-size:14px;font-weight:700">${esc(e.id)}</span>
         <span style="font-size:11.5px;color:${s.online?'var(--good)':'var(--mute)'};font-weight:600">${s.online?'● '+esc(t('online')):'○ '+esc(t('offline'))}</span>
         <span class="mono" style="font-size:11.5px;color:var(--dim)">${esc(t('total'))} ${esc(fmtNum(s.total,1))} Nl · Flow ${esc(fmtNum(s.flow,2))} Nl/min · ${esc(ago(s.lastSeen))}</span>
       </div>
-      ${devBox}
+      ${devBox}${srcBox}
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
         <div style="grid-column:1/-1"><span class="lbl">${esc(t('name'))}</span><input id="f-name" value="${esc(e.name)}" class="inp"></div>
         <div><span class="lbl">${esc(t('gasSel'))}</span><select id="f-gas" class="inp">${gasOpts}</select></div>
@@ -1938,6 +1970,72 @@
     if(g('s-key')) sc.api_encryption_key=g('s-key').value.trim();
   }
 
+  // OPC-UA-Quellen: Anlagen, die ihren Verbrauch selbst zählen (MBraun-Gasreinigung).
+  // Bearbeitbar sind Ein/Aus, URL, Intervall und Ein/Aus je Quelle; die Quellen
+  // selbst (Knoten) stehen in config.json.
+  function opcuaEdit(cfg){
+    const o=(cfg&&cfg.opcua)||{};
+    return { enabled:!!o.enabled, url:o.url||'', interval_s:o.interval_s||15,
+             sources:(o.sources||[]).map(s=>({id:s.id, name:s.name, node:s.node, act:s.act, enabled:!!s.enabled})) };
+  }
+  function admOpcuaHTML(){
+    const e=ADM.cfgEdit, o=e.opcua||(e.opcua=opcuaEdit(ADM.cfg));
+    const st=(ADM.cfg&&ADM.cfg.opcua&&ADM.cfg.opcua.status)||{}, live=st.sources||{};
+    const pill=(bg,fg,txt)=>`<span class="pill" style="display:inline-flex;align-items:center;gap:6px;background:${bg};color:${fg}">● ${esc(txt)}</span>`;
+    const chip = st.available===false ? pill('var(--danger-bg)','var(--danger)',t('chOpcLib'))
+      : !st.enabled ? pill('var(--border)','var(--mute)',t('chOpcOff'))
+      : st.connected ? pill('var(--good-bg)','var(--good)',t('chOpcOk'))
+      : pill('var(--danger-bg)','var(--danger)',t('chOpcNo'));
+    const errLine = st.available===false
+      ? `<span style="color:var(--danger);font-weight:600">${esc(t('opcLibHint'))}</span>`
+      : (st.enabled&&st.error) ? `<span style="color:var(--danger);font-weight:600">${esc(t('opcErr', st.error, ago(st.error_at)))}</span>` : '';
+    const rows=o.sources.map((s,i)=>{
+      const lv=live[s.id]||{};
+      const node=String(s.node||'').replace(/^ns=\d+;s=/,'')+'.'+(s.act||'');
+      return `<tr style="${s.enabled?'':'opacity:.5'}">
+        <td style="padding:7px 8px 7px 0"><input type="checkbox" id="o-src-${i}" ${s.enabled?'checked':''} class="chk"></td>
+        <td style="padding:7px 10px 7px 0"><div style="font-weight:600">${esc(s.name)}</div><div class="mono" style="font-size:11px;color:var(--mute)">${esc(s.id)}</div></td>
+        <td class="mono" style="padding:7px 10px 7px 0;font-size:11px;color:var(--dim);word-break:break-all">${esc(node)}</td>
+        <td class="mono" style="padding:7px 10px 7px 0;text-align:right;white-space:nowrap">${lv.error?`<span style="color:var(--danger)" title="${esc(lv.error)}">⚠</span>`:(lv.value!=null?esc(fmtNum(lv.value,3))+' m³':'—')}</td>
+        <td style="padding:7px 0;font-size:11.5px;color:var(--mute);white-space:nowrap">${lv.at?esc(ago(lv.at)):'—'}</td></tr>`;
+    }).join('');
+    const th=(txt,al)=>`<th style="text-align:${al||'left'};font-size:10.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);padding:0 10px 6px 0">${esc(txt)}</th>`;
+    return `<div style="display:flex;flex-direction:column;gap:16px;max-width:860px">
+      <div class="card">
+        <div style="display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:11px">
+          <span class="card-title">${esc(t('opcTitle'))}</span>${chip}
+          ${st.last_ok?`<span style="font-size:11.5px;color:var(--mute)">${esc(t('opcColSeen'))}: ${esc(ago(st.last_ok))}</span>`:''}
+        </div>
+        <label style="display:flex;gap:8px;align-items:center;font-size:12.5px;cursor:pointer;margin-bottom:11px">
+          <input type="checkbox" id="o-enabled" ${o.enabled?'checked':''} class="chk">
+          ${esc(t('opcOn'))}</label>
+        <div style="display:grid;grid-template-columns:1fr 130px;gap:12px">
+          <div><span class="lbl">${esc(t('opcUrl'))}</span><input id="o-url" value="${esc(o.url)}" placeholder="opc.tcp://&lt;SPS-Adresse&gt;:4840" class="inp mono"></div>
+          <div><span class="lbl">${esc(t('opcInterval'))}</span><input id="o-interval" type="number" min="5" step="1" value="${esc(o.interval_s)}" class="inp mono" style="text-align:right"></div>
+        </div>
+        ${errLine?`<div style="font-size:11.5px;margin-top:9px">${errLine}</div>`:''}
+        <table style="width:100%;border-collapse:collapse;font-size:12.5px;margin-top:16px">
+          <thead><tr>${th('')}${th(t('opcColSrc'))}${th(t('opcColNode'))}${th(t('opcColVal'),'right')}${th(t('opcColSeen'))}</tr></thead>
+          <tbody>${rows}</tbody></table>
+        <div style="display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--mute);margin-top:11px">
+          <span>${esc(t('opcHint1'))}</span><span>${esc(t('opcHint2'))}</span><span>${esc(t('opcHint3'))}</span>
+        </div>
+      </div>
+      <div style="display:flex;gap:9px;align-items:center;flex-wrap:wrap">
+        <button data-action="cfg-save-opcua" class="btn-primary">${esc(t('save'))}</button>
+        <button data-action="opc-refresh" class="btn">${esc(t('opcRefresh'))}</button>
+      </div>
+    </div>`;
+  }
+  function collectOpcua(){
+    const e=ADM.cfgEdit; if(!e||!e.opcua) return;
+    const g=id=>document.getElementById(id), o=e.opcua;
+    if(g('o-enabled')) o.enabled=g('o-enabled').checked;
+    if(g('o-url')) o.url=g('o-url').value.trim();
+    if(g('o-interval')) o.interval_s=Math.max(5,parseFloat(g('o-interval').value)||15);
+    o.sources.forEach((s,i)=>{ const c=g('o-src-'+i); if(c) s.enabled=c.checked; });
+  }
+
   function admSystemHTML(){
     const e=ADM.cfgEdit;
     const authReq=!!(ADM.cfg&&ADM.cfg.auth&&ADM.cfg.auth.required);
@@ -1984,6 +2082,7 @@
     if(tab==='sensors') collectSensorForm();
     else if(tab==='prices') collectPrices();
     else if(tab==='broker') collectBroker();
+    else if(tab==='opcua') collectOpcua();
     else if(tab==='system') collectSystem();
   }
 
@@ -1998,6 +2097,9 @@
       body.mqtt={ embedded:e.mqtt.embedded, bind:e.mqtt.bind, port:e.mqtt.port,
                   broker:e.mqtt.broker, username:e.mqtt.username, password:e.mqtt.password||'' };
       body.secrets=e.secrets||secretsEdit(ADM.cfg);
+    }else if(part==='opcua'){
+      body.opcua={ enabled:e.opcua.enabled, url:e.opcua.url, interval_s:e.opcua.interval_s,
+                   sources:e.opcua.sources.map(s=>({id:s.id, enabled:s.enabled})) };
     }else if(part==='system'){
       body.backup=e.backup;
       if(e.adminpw) body.admin_password=e.adminpw;
@@ -2009,6 +2111,7 @@
       e.adminpw='';
       try{ ADM.cfg=await api('api/config'); }catch(e2){}
       if(part==='broker') e.secrets=secretsEdit(ADM.cfg);   // erzeugte/normalisierte Werte anzeigen
+      if(part==='opcua') e.opcua=opcuaEdit(ADM.cfg);
       if(res && res.secrets_saved===false){ setAdmMsg(t('secSaveFail'), true); return; }
       setAdmMsg(t('saved')); poll();
     }catch(err){ setAdmMsg(t('err')+err.message, true); }
@@ -2520,6 +2623,10 @@
     else if(act==='cfg-save-prices'){ await saveCfg('prices'); return; }
     else if(act==='cfg-save-broker'){ await saveCfg('broker'); return; }
     else if(act==='cfg-save-system'){ await saveCfg('system'); return; }
+    else if(act==='cfg-save-opcua'){ await saveCfg('opcua'); return; }
+    else if(act==='opc-refresh'){ collectAdminForms();
+      try{ ADM.cfg=await api('api/config'); }catch(err){ setAdmMsg(t('err')+err.message,true); return; }
+      render(); return; }
     else if(act==='toggle-pw'){ collectAdminForms(); ADM.showPw=!ADM.showPw; render(); return; }
     else if(act==='sec-use-addr'){ collectAdminForms(); const v=el.getAttribute('data-addr')||'';
       if(v&&ADM.cfgEdit) ADM.cfgEdit.secrets.mqtt_broker=v; render(); return; }

@@ -2,6 +2,8 @@ fastapi>=0.110
 uvicorn>=0.27
 paho-mqtt>=1.6.1     # 1.x reicht (app.py ist kompatibel); esphome pinnt paho-mqtt==1.6.1
 amqtt>=0.11          # eingebetteter MQTT-Broker (optional; ohne -> externen Broker nutzen)
+asyncua>=1.1         # OPC-UA-Client fuer Anlagen mit eigenem Verbrauchszaehler (MBraun-Gasreinigung;
+                     # optional: ohne -> OPC-UA-Quellen aus, Rest laeuft)
 passlib>=1.7.4       # FileAuthPlugin des eingebetteten amqtt-Brokers (amqtt>=0.12 bringt es nicht mehr mit)
 esphome==2026.6.2    # Firmware-Build/OTA aus dem Dashboard (zieht PlatformIO; der erste Build
                      # laedt die ESP32-Toolchains nach -> Internetzugang, 5-10 min)

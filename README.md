@@ -5,6 +5,10 @@ Pro Anlage: **Festo SFAH** (Volumenpuls) → **Olimex ESP32-POE2** (ESPHome, PoE
 **Dashboard**. Firmware und Backend sind gas-neutral; welches Gas eine Anlage verbraucht,
 wird im Dashboard zugeordnet.
 
+Ausnahme: Die beiden **MBraun-Gasreinigungen (PS01/PS02)** zählen ihren Verbrauch selbst;
+das Dashboard liest diese Zähler nur lesend per **OPC UA** aus ihrer SPS und führt sie wie
+normale Sensoren (Administration → OPC UA, Details in `dashboard/README.md`).
+
 ## Inhalt
 
 | Pfad | Was |
