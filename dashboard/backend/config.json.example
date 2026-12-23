@@ -23,6 +23,19 @@
     }
   },
   "https": { "certfile": "", "keyfile": "" },
+  "opcua": {
+    "enabled": false,
+    "url": "",
+    "interval_s": 15,
+    "sources": [
+      { "id": "mbraun-ps01-wg", "name": "MBraun PS01 Arbeitsgas", "node": "ns=3;s=\"OPC_PS01\".\"ConWG\"" },
+      { "id": "mbraun-ps01-cg", "name": "MBraun PS01 Steuergas", "node": "ns=3;s=\"OPC_PS01\".\"ConCG\"" },
+      { "id": "mbraun-ps01-fg", "name": "MBraun PS01 Regeneriergas", "node": "ns=3;s=\"OPC_PS01\".\"ConFG\"" },
+      { "id": "mbraun-ps02-wg", "name": "MBraun PS02 Arbeitsgas", "node": "ns=3;s=\"OPC_PS02\".\"ConWG\"" },
+      { "id": "mbraun-ps02-cg", "name": "MBraun PS02 Steuergas", "node": "ns=3;s=\"OPC_PS02\".\"ConCG\"" },
+      { "id": "mbraun-ps02-fg", "name": "MBraun PS02 Regeneriergas", "node": "ns=3;s=\"OPC_PS02\".\"ConFG\"" }
+    ]
+  },
   "mqtt": {
     "embedded": true,
     "bind": "0.0.0.0",

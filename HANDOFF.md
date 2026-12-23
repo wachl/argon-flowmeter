@@ -20,12 +20,14 @@ Es gibt **eine Einheits-Firmware für alle Geräte** (`firmware/gas-flowmeter.ya
 
 - **Software ist fertig für den Produktivbetrieb** und komplett auf `main` gemergt + gepusht (Stand `47e880a`, inkl. Dashboard-Redesign mit Sidebar, Alarm-Lebenszyklus, Berichten, TV-Modus).
 - **2 von 16 Geräten laufen produktiv:**
-  | Anlagen-ID | Gerät | IP (DHCP!) | Gas / Abteilung |
-  |---|---|---|---|
-  | `anlage-01` | Hostname `gas-flow-e4f248`, MAC `10:97:BD:E4:F2:48` | 192.168.178.38 | Argon |
-  | `gas-e998c8` | — | 192.168.178.99 | Argon / BP |
-- **Die aktuelle Instanz läuft auf Lovis' PC (192.168.178.37, Ports 8000 + 1883) und ist nur Test/Staging.** Kein Autostart (bewusst) — nach einem Reboot des PCs ist sie down, bis jemand sie manuell startet. Die echte Produktion soll auf die VM (deine Aufgabe 2).
-- **Update 20.10.2026:** Die Produktivinstanz läuft jetzt auf **`http://10.157.124.20:8000/`**. `firmware/secrets.yaml` muss **nicht mehr von Hand übergeben** werden: Das Backend legt die Datei beim Start selbst an (Broker = LAN-IP des Servers, OTA-Passwort und API-Key werden erzeugt, MQTT-Zugangsdaten aus `config.json`) und sie ist unter **Administration → MQTT-Broker → Firmware-Secrets** einsehbar/änderbar. Zum Aktivieren reicht `git pull` + Backend-Neustart (Details unter „Zugangsdaten & Secrets“).
+  | Anlagen-ID | Gerät | Gas / Abteilung |
+  |---|---|---|
+  | `anlage-01` | Hostname `gas-flow-e4f248`, MAC `10:97:BD:E4:F2:48` | Argon |
+  | `gas-e998c8` | — | Argon / BP |
+
+  Die IPs kommen per DHCP und stehen live im Dashboard (Administration → Sensoren); im Repository werden keine Adressen geführt.
+- **Die aktuelle Instanz läuft auf Lovis' PC (Ports 8000 + 1883) und ist nur Test/Staging.** Kein Autostart (bewusst) — nach einem Reboot des PCs ist sie down, bis jemand sie manuell startet. Die echte Produktion soll auf die VM (deine Aufgabe 2).
+- **Update 20.10.2026:** Die Produktivinstanz läuft jetzt auf dem Dashboard-Server (**`http://<dashboard-server>:8000/`**, Adresse bei Lovis erfragen). `firmware/secrets.yaml` muss **nicht mehr von Hand übergeben** werden: Das Backend legt die Datei beim Start selbst an (Broker = LAN-IP des Servers, OTA-Passwort und API-Key werden erzeugt, MQTT-Zugangsdaten aus `config.json`) und sie ist unter **Administration → MQTT-Broker → Firmware-Secrets** einsehbar/änderbar. Zum Aktivieren reicht `git pull` + Backend-Neustart (Details unter „Zugangsdaten & Secrets“).
 - Festo-Sensor an `anlage-01` ist real eingestellt: **SP = 1 Nl**, **PULS = 75 ms** (das PULS-Menü hat nur diskrete Stufen; 75 ms passt zum 30-ms-Firmware-Filter).
 
 ---
@@ -66,8 +68,8 @@ python app.py        # Web :8000 + MQTT-Broker :1883; config.json entsteht beim 
 5. Prüfen: beide Geräte „online“, Zählerstände unverändert (OTA fasst den NVS-Zähler nicht an).
 
 **Wichtige Einschränkungen:**
-- Der **USB-Erstflash im Browser** (ESP Web Tools) braucht **Web Serial**, und das erlauben Browser nur in einem **sicheren Kontext** (`https://` oder `localhost`) — über `http://10.157.124.20:8000` zeigt der Dialog deshalb statt der USB-Buttons einen Hinweis. Das Board hängt dabei immer am PC mit dem Browser, nie am Server. Drei Wege:
-  1. **Chrome/Edge-Flag** (schnellster Weg, einmal pro PC): `chrome://flags/#unsafely-treat-insecure-origin-as-secure` öffnen, `http://10.157.124.20:8000` eintragen, auf „Enabled“ stellen, Browser neu starten → USB-Flash und MAC-Konsole gehen direkt von deinem PC.
+- Der **USB-Erstflash im Browser** (ESP Web Tools) braucht **Web Serial**, und das erlauben Browser nur in einem **sicheren Kontext** (`https://` oder `localhost`) — über `http://<dashboard-server>:8000` zeigt der Dialog deshalb statt der USB-Buttons einen Hinweis. Das Board hängt dabei immer am PC mit dem Browser, nie am Server. Drei Wege:
+  1. **Chrome/Edge-Flag** (schnellster Weg, einmal pro PC): `chrome://flags/#unsafely-treat-insecure-origin-as-secure` öffnen, `http://<dashboard-server>:8000` eintragen, auf „Enabled“ stellen, Browser neu starten → USB-Flash und MAC-Konsole gehen direkt von deinem PC.
   2. **HTTPS** für das Dashboard: in `dashboard/backend/config.json` unter `"https"` `certfile`/`keyfile` eintragen (Rezept in `dashboard/README.md` → Start; mit der IT ggf. ein echtes Zertifikat, sonst selbstsigniert mit einmaliger Browser-Warnung).
   3. Ohne Browser: im Dialog „＋ Gerät“ auf dem Server bauen, **`factory.bin` herunterladen** und am PC per USB flashen (`python -m esptool --chip esp32 write_flash 0x0 gas-flowmeter.factory.bin`; esptool ist in esphome enthalten). Alternativ per CLI aus `firmware/`: `esphome run gas-flowmeter.yaml` — dann muss die lokale `secrets.yaml` dieselben Werte haben wie auf dem Server (Administration → Firmware-Secrets).
 - **esphome muss im Python des Backends installiert sein** (`pip install -r requirements.txt` enthält es seit diesem Stand). Fehlt es, ist „Firmware bauen“ gesperrt und der Dialog zeigt den Interpreter-Pfad plus einen Button, der die Installation per pip anstößt (Log im Dialog).

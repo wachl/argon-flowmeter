@@ -18,7 +18,7 @@ Browser gemerkt).
 - **Berichte** – Monats-Aggregate aus den Stundendaten (m³ je Gas, Kosten,
   Vergleich zum Vormonat, CSV je Monat), Kosten je Abteilung, Inline-CSV-Export
 - **Administration** (nur mit Login) – Tabs Sensoren / Abteilungen /
-  Preise & Schwellen / MQTT-Broker / Login & System; „＋ Gerät hinzufügen“ öffnet den
+  Preise & Schwellen / MQTT-Broker / OPC UA / Login & System; „＋ Gerät hinzufügen“ öffnet den
   Flasher (USB/OTA/MAC wie gehabt)
 - **TV-Modus** (`#/tv`, Link unten in der Sidebar) – dunkler Vollbild-Schirm für den
   Hallenmonitor: Live-Durchfluss je Gas (24-h-Balken), Alarme, Abteilungs-Balken,
@@ -96,6 +96,7 @@ lässt sich das gebaute `factory.bin` im Dialog herunterladen und am PC flashen:
 dashboard/
 ├─ backend/
 │  ├─ app.py                 FastAPI-Server: eingebetteter Broker + MQTT-Ingest + REST-API + Frontend
+│  ├─ opcua_source.py        OPC-UA-Abfrage für Anlagen mit eigenem Verbrauchszähler (MBraun-Gasreinigung)
 │  ├─ config.json.example    Vorlage → wird beim ersten Start als config.json kopiert
 │  ├─ config.json            lokale Konfiguration (gitignored — enthält MQTT-/Login-Passwort)
 │  ├─ sensors.json           Sensor-Registry (id → Name, Gas, Abteilung, Notiz, Regeln) – vom Dashboard gepflegt
@@ -110,7 +111,7 @@ dashboard/
 
 ```bash
 cd dashboard/backend
-pip install -r requirements.txt          # fastapi, uvicorn, paho-mqtt, amqtt, esphome (Firmware-Build/OTA)
+pip install -r requirements.txt          # fastapi, uvicorn, paho-mqtt, amqtt, asyncua (OPC UA), esphome (Firmware-Build/OTA)
 python app.py                            # Broker :1883 + Server auf http://127.0.0.1:8000
 ```
 → Browser auf **http://127.0.0.1:8000**. Alle Daten kommen von den echten Geräten;
@@ -133,7 +134,7 @@ auf einem Server, entweder pro Flash-PC das Chrome/Edge-Flag
 oder das Backend per HTTPS ausliefern: in `config.json` unter `"https"` `certfile` und
 `keyfile` eintragen (Pfade relativ zu `backend/`). Selbstsigniert z. B.:
 ```bash
-openssl req -x509 -newkey rsa:2048 -nodes -days 3650 -keyout key.pem -out cert.pem -subj "/CN=10.157.124.20" -addext "subjectAltName=IP:10.157.124.20"
+openssl req -x509 -newkey rsa:2048 -nodes -days 3650 -keyout key.pem -out cert.pem -subj "/CN=<SERVER-IP>" -addext "subjectAltName=IP:<SERVER-IP>"
 ```
 Selbstsignierte Zertifikate bringen im Browser einmalig eine Warnung; ein von der IT
 ausgestelltes Zertifikat vermeidet sie. Die Geräte (MQTT :1883) sind davon nicht betroffen.
@@ -177,6 +178,45 @@ Das Backend abonniert **beide** Topic-Schemata und mappt sie auf dieselbe Sensor
 `iwb/gas/` ist das Präfix der aktuellen Firmware (`firmware/gas-flowmeter.yaml`);
 `iwb/argon/` publizieren nur noch Bestandsgeräte ohne Update — das Backend versteht beides.
 
+## OPC-UA-Quellen (Anlagen mit eigenem Verbrauchszähler)
+
+Die beiden **MBraun-Gasreinigungen PS01/PS02** haben keinen Festo-Sensor: Ihre SPS
+(S7-1500 mit OPC-UA-Server) zählt den Gasverbrauch selbst.
+Das Backend fragt diese Zähler **nur lesend** per OPC UA ab (`opcua_source.py`) und
+verbucht den Zuwachs wie den `total` eines Durchflussmessers — gleiche Stunden-Buckets,
+Alarme, Berichte und CSV-Export.
+
+- **Einschalten:** Administration → **OPC UA** → **Server-URL** eintragen
+  (`opc.tcp://<SPS-Adresse>:4840`), Haken „Verbrauchszähler per OPC UA abfragen“ →
+  Speichern. Greift sofort (kein Neustart). Die Adresse steht bewusst nicht im
+  Repository, sondern nur in der lokalen `config.json` des Servers. Die Karte zeigt
+  Verbindungsstatus, letzten Fehler und je Quelle den zuletzt gelesenen Zählerstand.
+- **Zuordnen:** Jede aktive Quelle erscheint beim ersten Messwert wie ein neues Gerät
+  als „nicht zugeordnet“ (Administration → Sensoren) und bekommt dort Name, Gas und
+  Abteilung. Nicht benötigte Quellen im OPC-UA-Tab abwählen und den Sensor löschen.
+- **Quellen:** je Anlage Arbeitsgas (`ConWG`), Steuergas (`ConCG`) und Regeneriergas
+  (`ConFG`) als eigener Sensor (`mbraun-ps01-wg` …). Kühlwasser und Strom werden nicht
+  gelesen. Weitere Zähler: `config.json` → `"opcua"` → `"sources"`
+  (`id`, `name`, `node`; optional `act`/`prev`/`nl_per_unit`/`max_step`).
+- **Netz:** Der Dashboard-Server muss die SPS auf **TCP 4840** erreichen
+  (ggf. Firewall-Freigabe bei der IT). Ohne Verbindung zeigt die Karte „keine
+  Verbindung“ samt Fehlertext; zugeordnete Sensoren gehen dann wie ein stummes Gerät
+  nach der Offline-Schwelle in den Offline-Alarm.
+
+**Zählerlogik** (aus Messungen im Dezember 2026 abgeleitet): Die SPS summiert im
+1-s-Takt in m³. Gelesen wird `Month_act` (laufender Monat, Reset am Monatsersten um
+0:00 SPS-Zeit); verbucht werden seine positiven Differenzen × 1000 (Nl). Fällt der
+Wert, wird über `Month_last` (Endstand des Vormonats) der Rest des alten Monats
+nachgetragen — auch wenn das Backend während des Monatswechsels nicht lief. Der
+Zählerstand je Quelle liegt in der Tabelle `opcua_state` (in `gas.db`, übersteht
+Neustarts); lief das Backend eine Weile nicht, landet der aufgelaufene Verbrauch in der
+Stunde des Wiederanlaufs (wie bei einem Durchflussmesser nach Netzausfall). Die
+Live-Anzeige „Durchfluss“ ist Zuwachs ÷ Abfrageintervall.
+
+> **Nicht verwenden:** `Gesammt` (REAL-Summe, friert bei großen Ständen ein — bei
+> Kühlwasser steht sie fest auf 2048 m³) und die Momentanwerte `rPsFWG`/`rPsFCG`/
+> `rPsFFG` (das Gas fließt stoßweise, die Werte stehen fast immer auf 0).
+
 ## REST-API
 
 Öffentlich (read-only): `data`, `health`, `auth`, `login`, `export.csv`,
@@ -202,7 +242,7 @@ verlangen den Login-Token (`X-Auth`-Header; ESP-Web-Tools-Downloads alternativ
 | `POST /api/departments` · `DELETE /api/departments/{id}` | Abteilung anlegen/umbenennen/löschen |
 | `POST /api/alarms/{id}/ack` | Alarm quittieren (gesehen, bleibt gelistet) |
 | `POST /api/alarms/{id}/resolve` | Alarm auflösen (erledigt → Historie, Re-Arm-Regeln starten) |
-| `GET /api/config` · `POST /api/config` | Einstellungen lesen/schreiben (`config.json`; MQTT-Passwort im Klartext → Admin-only). `secrets` = Firmware-Secrets (`mqtt_broker`, `ota_password`, `api_encryption_key` → `firmware/secrets.yaml`) |
+| `GET /api/config` · `POST /api/config` | Einstellungen lesen/schreiben (`config.json`; MQTT-Passwort im Klartext → Admin-only). `secrets` = Firmware-Secrets (`mqtt_broker`, `ota_password`, `api_encryption_key` → `firmware/secrets.yaml`); `opcua` = OPC-UA-Quellen (`enabled`, `url`, `interval_s`, `sources[{id, enabled}]`; GET zusätzlich `status`) |
 | `POST /api/restart` | Backend neu starten |
 | `GET /` | Dashboard (statisch) |
 

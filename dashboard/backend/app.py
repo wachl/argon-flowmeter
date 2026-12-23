@@ -17,6 +17,10 @@ Firmware; beide werden ingestiert und auf dieselbe Sensor-ID gemappt):
     iwb/gas/<id>/meta     retained   JSON {ip, mac, hostname, sp, fw} (Einheits-Firmware)
     iwb/gas/<id>/cmd     <-          "reset"  (Gesamtzähler des Geräts nullen)
 
+Zusätzlich: Anlagen mit eigenem Verbrauchszähler (MBraun-Gasreinigungen) werden per
+OPC UA nur lesend abgefragt und wie Durchflussmesser verbucht (opcua_source.py,
+config.json -> "opcua").
+
 Start:
     pip install -r requirements.txt
     python app.py            # liest config.json + sensors.json, startet Broker + Webserver :8000
@@ -47,6 +51,8 @@ import uvicorn
 from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
+
+import opcua_source                  # OPC-UA-Quellen (MBraun-Gasreinigungen), liegt neben app.py
 
 BASE = Path(__file__).parent
 # config.json ist lokal (gitignored, kann das MQTT-Passwort enthalten);
@@ -290,6 +296,13 @@ def init_db() -> None:
         cols = [r[1] for r in c.execute("PRAGMA table_info(live)")]
         if "meta" not in cols:
             c.execute("ALTER TABLE live ADD COLUMN meta TEXT")
+        # Letzter gelesener Stand der OPC-UA-Zaehler (Basislinie fuer den naechsten
+        # Zuwachs; ueberlebt Neustarts, damit dazwischen nichts verloren geht).
+        c.execute(
+            "CREATE TABLE IF NOT EXISTS opcua_state ("
+            " machine TEXT PRIMARY KEY, key TEXT, last_act REAL, last_prev REAL,"
+            " updated INTEGER)"
+        )
         c.execute(
             "CREATE TABLE IF NOT EXISTS alarms ("
             " id INTEGER PRIMARY KEY AUTOINCREMENT, sensor TEXT, gas TEXT, type TEXT,"
@@ -634,6 +647,77 @@ def publish_reset(sensor_id: str) -> bool:
     _mqtt_client.publish(f"iwb/gas/{sensor_id}/cmd", "reset")
     _mqtt_client.publish(f"iwb/argon/{sensor_id}/cmd", "reset")
     return True
+
+
+# ----------------------------------------------------------- OPC-UA-Quellen
+# Anlagen, die ihren Gasverbrauch selbst zaehlen und per OPC UA anbieten (MBraun-
+# Gasreinigungen PS01/PS02), werden hier wie ESPHome-Durchflussmesser eingehaengt:
+# der Zuwachs ihres Zaehlers landet in denselben Stunden-Buckets, der Sensor
+# erscheint beim ersten Messwert als "nicht zugeordnet". Abfrage und Zaehlerlogik:
+# opcua_source.py. Nur lesend; es gibt keinen Rueckkanal (kein Reset, kein OTA).
+_opcua: opcua_source.OpcuaPoller | None = None
+
+
+def opcua_cfg() -> dict:
+    return opcua_source.normalize(CONFIG.get("opcua"))
+
+
+def opcua_status() -> dict:
+    if _opcua is None:
+        return {"available": True, "enabled": False, "connected": False, "sources": {}}
+    return _opcua.snapshot()
+
+
+def _opcua_load_state(sid: str) -> dict | None:
+    with db() as c:
+        row = c.execute(
+            "SELECT key, last_act, last_prev FROM opcua_state WHERE machine=?",
+            (sid,)).fetchone()
+    return {"key": row[0], "last_act": row[1], "last_prev": row[2]} if row else None
+
+
+def _opcua_sample(src: dict, delta_nl: float, flow: float, act: float,
+                  prev: float | None, event: str | None) -> None:
+    """Einen gelesenen Zaehlerstand verbuchen (Aufruf aus dem Abfrage-Thread).
+
+    Verbrauch, Live-Zeile und Zaehlerstand gehen in EINER Transaktion in die DB —
+    ein Absturz dazwischen kann den Zuwachs weder verlieren noch doppelt zaehlen.
+    """
+    sid = src["id"]
+    if sid not in SENSORS:                 # wie ein neues Geraet: "nicht zugeordnet"
+        SENSORS[sid] = {"id": sid, "name": src["name"], "gas": None, "dept": None}
+        save_sensors()
+        print(f"[opcua] neuer Sensor {sid} ({src['name']}) – im Dashboard zuweisen")
+    now = time.time()
+    meta = json.dumps({"source": "opcua", "node": f'{src["node"]}."{src["act"]}"'},
+                      ensure_ascii=False)
+    with _lock, db() as c:
+        row = c.execute("SELECT total FROM live WHERE machine=?", (sid,)).fetchone()
+        total = float(row[0]) if row and row[0] is not None else 0.0
+        if delta_nl > 0:
+            total += delta_nl
+            c.execute(
+                "INSERT INTO hourly(machine,hour_ts,nl) VALUES(?,?,?) "
+                "ON CONFLICT(machine,hour_ts) DO UPDATE SET nl = nl + excluded.nl",
+                (sid, hour_start(now), delta_nl))
+        c.execute(
+            "INSERT INTO live(machine,flow,total,status,updated,meta) VALUES(?,?,?,?,?,?) "
+            "ON CONFLICT(machine) DO UPDATE SET flow=excluded.flow, total=excluded.total,"
+            " status=excluded.status, updated=excluded.updated, meta=excluded.meta",
+            (sid, flow, total, "online", int(now), meta))
+        c.execute(
+            "INSERT INTO opcua_state(machine,key,last_act,last_prev,updated) VALUES(?,?,?,?,?) "
+            "ON CONFLICT(machine) DO UPDATE SET key=excluded.key, last_act=excluded.last_act,"
+            " last_prev=excluded.last_prev, updated=excluded.updated",
+            (sid, opcua_source.state_key(src), act, prev, int(now)))
+
+
+def start_opcua() -> None:
+    """Abfrage-Thread starten. Er laeuft immer mit und wartet, solange die Abfrage
+    in der Konfiguration aus ist — Ein-/Ausschalten braucht so keinen Neustart."""
+    global _opcua
+    _opcua = opcua_source.OpcuaPoller(opcua_cfg, _opcua_load_state, _opcua_sample)
+    _opcua.start()
 
 
 # ------------------------------------------------------- Firmware-Verwaltung
@@ -1287,7 +1371,8 @@ def api_data():
 def api_health():
     return {"ok": True, "sensors": len(SENSORS),
             "broker": CONFIG["mqtt"].get("broker", "127.0.0.1"),
-            "embedded_broker": _broker_state}
+            "embedded_broker": _broker_state,
+            "opcua": {k: opcua_status().get(k) for k in ("enabled", "connected", "last_ok")}}
 
 
 @app.get("/api/auth")
@@ -1674,6 +1759,8 @@ def api_get_config(req: Request):
             "ingest_connected": _broker_state.get("ingest_connected", False),
             "auth": _broker_state.get("auth", False),
         },
+        # OPC-UA-Quellen: wirksame Konfiguration + Laufzeit-Status des Abfrage-Threads
+        "opcua": {**opcua_cfg(), "status": opcua_status()},
     }
 
 
@@ -1761,6 +1848,27 @@ async def api_set_config(req: Request):
                 mq["username"] = str(bm["username"]); restart = creds_changed = True
             if "password" in bm and str(bm["password"]) != mq.get("password", ""):
                 mq["password"] = str(bm["password"]); restart = creds_changed = True
+        if isinstance(body.get("opcua"), dict):
+            # Greift ohne Neustart: der Abfrage-Thread liest die Konfiguration laufend.
+            bo = body["opcua"]
+            oc = opcua_cfg()
+            if "enabled" in bo:
+                oc["enabled"] = bool(bo["enabled"])
+            if "url" in bo:
+                url = str(bo["url"]).strip()
+                if url and not re.match(r"^opc\.tcp://[^\s/]+", url):
+                    return JSONResponse({"ok": False, "error": "OPC-UA-URL muss mit "
+                                         "opc.tcp://host:port beginnen"}, status_code=400)
+                oc["url"] = url
+            if "interval_s" in bo:
+                oc["interval_s"] = float(bo["interval_s"])
+            if isinstance(bo.get("sources"), list):     # nur Ein/Aus je Quelle
+                flags = {str(s.get("id")): bool(s.get("enabled"))
+                         for s in bo["sources"] if isinstance(s, dict)}
+                for s in oc["sources"]:
+                    if s["id"] in flags:
+                        s["enabled"] = flags[s["id"]]
+            CONFIG["opcua"] = opcua_source.normalize(oc)
     except (TypeError, ValueError) as exc:
         return JSONResponse({"ok": False, "error": f"bad value: {exc}"}, status_code=400)
 
@@ -2030,6 +2138,7 @@ if __name__ == "__main__":
     _migrate_legacy_db()
     init_db()
     start_mqtt()
+    start_opcua()
     threading.Thread(target=_alarm_loop, daemon=True).start()
     threading.Thread(target=_backup_loop, daemon=True).start()
     port = int(os.environ.get("PORT", CONFIG.get("port", 8000)))
